@@ -8,12 +8,13 @@ import {
 } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import LanguageSelector from "../components/LanguageSelector";
+import GoogleLoginButton from "../components/GoogleLoginButton";
 import { districts, getTaluks } from "../data/tamilNaduLocations.js";
 import { getDistrictLabel, } from "../districtLabels.js";
 
 export default function RegisterPage() {
   const { t, i18n } = useTranslation();
-  const { register, authLoading, authError, authSuccess, setAuthError, session } = useAuth();
+  const { register, googleLogin, authLoading, authError, authSuccess, setAuthError, session } = useAuth();
   const navigate = useNavigate();
   const lang = i18n.resolvedLanguage || i18n.language;
 
@@ -53,6 +54,7 @@ export default function RegisterPage() {
       setFormError("Passwords do not match.");
       return;
     }
+
     if (!form.role) { setFormError(t("roleRequired")); return; }
 
     const result = await register({
@@ -68,6 +70,11 @@ export default function RegisterPage() {
 
     if (result.ok) {
       navigate("/login", { replace: true });
+    }
+
+    async function handleGoogleCredential(credential) {
+      const result = await googleLogin(credential);
+      if (result.ok) navigate("/dashboard", { replace: true });
     }
   }
 
@@ -208,8 +215,6 @@ export default function RegisterPage() {
                 <select id="reg-role" className="auth-select" value={form.role} onChange={(e) => handleChange("role", e.target.value)}>
                   <option value="farmer">{t("farmer")}</option>
                   <option value="officer">{t("agricultureOfficer")}</option>
-                  <option value="admin">{t("admin")}</option>
-                  <option value="student">Student</option>
                   <option value="researcher">Researcher</option>
                 </select>
               </div>
@@ -258,6 +263,18 @@ export default function RegisterPage() {
                   </span>
                 )}
               </button>
+
+              <div className="flex items-center gap-3 pt-1">
+                <span className="h-px flex-1 bg-white/10" />
+                <span className="text-xs text-white/40">or continue with</span>
+                <span className="h-px flex-1 bg-white/10" />
+              </div>
+
+              <GoogleLoginButton
+                onCredential={handleGoogleCredential}
+                onError={setAuthError}
+                disabled={authLoading}
+              />
 
               <p className="text-center text-sm text-white/50 pt-1">
                 Already have an account?{" "}

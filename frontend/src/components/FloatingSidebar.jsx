@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import {
   FiGrid, FiActivity, FiCloudRain, FiCpu, FiClock,
-  FiUser, FiLogOut, FiChevronRight, FiFeather, FiSun, FiMoon
+  FiUser, FiLogOut, FiChevronRight, FiFeather, FiSun, FiMoon, FiShield,
+  FiDatabase, FiBookOpen, FiAlertCircle
 } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
@@ -18,6 +19,34 @@ const NAV_ITEMS = [
   { key: "profile", path: "/profile", icon: FiUser, labelKey: "profile" },
 ];
 
+const ADMIN_NAV_ITEM = {
+  key: "admin",
+  path: "/admin",
+  icon: FiShield,
+  labelKey: "admin",
+};
+
+const REGIONAL_NAV_ITEM = {
+  key: "regional-agriculture",
+  path: "/regional-agriculture",
+  icon: FiBookOpen,
+  labelKey: "regionalAgriculture",
+};
+
+const DISEASE_NAV_ITEM = {
+  key: "disease",
+  path: "/disease",
+  icon: FiAlertCircle,
+  labelKey: "disease",
+};
+
+const DATASET_NAV_ITEM = {
+  key: "admin-datasets",
+  path: "/admin/datasets",
+  icon: FiDatabase,
+  labelKey: "datasetManagement",
+};
+
 export default function FloatingSidebar() {
   const { t } = useTranslation();
   const { logout, session } = useAuth();
@@ -25,6 +54,10 @@ export default function FloatingSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(false);
+  const navItems =
+    session?.role === "admin"
+      ? [...NAV_ITEMS, REGIONAL_NAV_ITEM, DISEASE_NAV_ITEM, ADMIN_NAV_ITEM, DATASET_NAV_ITEM]
+      : [...NAV_ITEMS, REGIONAL_NAV_ITEM, DISEASE_NAV_ITEM];
 
   function handleLogout() {
     logout();
@@ -58,7 +91,7 @@ export default function FloatingSidebar() {
 
         {/* Nav Items — grow to fill space */}
         <nav className="flex flex-col gap-0.5 flex-1 overflow-y-auto overflow-x-hidden">
-          {NAV_ITEMS.map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname === item.path || location.pathname.startsWith(item.path + "/");
             return (

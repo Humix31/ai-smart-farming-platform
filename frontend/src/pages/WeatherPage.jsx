@@ -75,7 +75,7 @@ export default function WeatherPage() {
       <div className="glass-card p-4 mb-5">
         <LocationSelector value={location} onChange={setLocation} />
         <p className="form-hint mt-3">
-          Weather coordinates based on selected location (Village > Taluk > District).
+          Weather coordinates based on selected location (Village, Taluk, District).
           {weather?.source === "demo" && " (Demo data — configure OpenWeatherMap API key for live data)"}
         </p>
       </div>

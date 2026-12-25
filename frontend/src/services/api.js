@@ -52,6 +52,11 @@ export async function registerUser(payload) {
   return data;
 }
 
+export async function googleLoginUser(payload) {
+  const { data } = await api.post("/auth/google", payload);
+  return data;
+}
+
 export async function getCurrentUser() {
   const { data } = await api.get("/auth/me");
   return data;
@@ -60,6 +65,134 @@ export async function getCurrentUser() {
 export async function getUsers() {
   const { data } = await api.get("/auth/users");
   return data;
+}
+
+// Admin dashboard
+export async function getAdminAnalytics() {
+  const { data } = await api.get("/admin/analytics");
+  return data;
+}
+
+export async function getAdminUsers(params = {}) {
+  const { data } = await api.get("/admin/users", { params });
+  return data;
+}
+
+export async function getAdminUser(userId) {
+  const { data } = await api.get(`/admin/users/${userId}`);
+  return data;
+}
+
+export async function updateAdminUser(userId, payload) {
+  const { data } = await api.patch(`/admin/users/${userId}`, payload);
+  return data;
+}
+
+export async function exportAdminUsers(params = {}) {
+  const response = await api.get("/admin/users/export", {
+    params,
+    responseType: "blob",
+  });
+  return response.data;
+}
+
+// Agricultural data and dataset administration
+export async function getAgricultureDatasets(params = {}) {
+  const { data } = await api.get("/agriculture/datasets", { params });
+  return data;
+}
+
+export async function getAgricultureDistricts() {
+  const { data } = await api.get("/agriculture/districts");
+  return data;
+}
+
+export async function getAgricultureDistrictSummary(district) {
+  const { data } = await api.get(
+    `/agriculture/districts/${encodeURIComponent(district)}`
+  );
+  return data;
+}
+
+export async function getAgricultureCrops(params = {}) {
+  const { data } = await api.get("/agriculture/crops", { params });
+  return data;
+}
+
+export async function getAgricultureSoilRegions(params = {}) {
+  const { data } = await api.get("/agriculture/soil-regions", { params });
+  return data;
+}
+
+export async function getCropRecommendation(payload) {
+  const { data } = await api.post("/agriculture/recommendations", payload);
+  return data;
+}
+
+// Disease detection
+export async function getDiseaseModelStatus() {
+  const { data } = await api.get("/disease/status");
+  return data;
+}
+
+export async function predictDisease(file, crop) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("crop", crop);
+  const { data } = await api.post("/disease/predict", form);
+  return data;
+}
+
+export async function getDiseaseHistory() {
+  const { data } = await api.get("/disease/history");
+  return data;
+}
+
+export async function getAdminDatasets(params = {}) {
+  const { data } = await api.get("/admin/datasets", { params });
+  return data;
+}
+
+export async function previewAdminDataset(file, datasetType) {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("dataset_type", datasetType);
+  const { data } = await api.post("/admin/datasets/preview", form);
+  return data;
+}
+
+export async function importAdminDataset(file, metadata) {
+  const form = new FormData();
+  form.append("file", file);
+  Object.entries(metadata).forEach(([key, value]) => {
+    if (value !== null && value !== undefined && value !== "") {
+      form.append(key, String(value));
+    }
+  });
+  const { data } = await api.post("/admin/datasets/import", form);
+  return data;
+}
+
+export async function getAdminDatasetHistory(params = {}) {
+  const { data } = await api.get("/admin/datasets/import-history", { params });
+  return data;
+}
+
+export async function getAdminDatasetDetail(datasetId) {
+  const { data } = await api.get(`/admin/datasets/${datasetId}`);
+  return data;
+}
+
+export async function deactivateAdminDataset(datasetId) {
+  const { data } = await api.patch(`/admin/datasets/${datasetId}/deactivate`);
+  return data;
+}
+
+export async function exportAdminDatasetMetadata() {
+  const response = await api.get("/admin/datasets/export/metadata", {
+    responseType: "blob",
+  });
+  return response.data;
 }
 
 // Predictions

@@ -25,7 +25,7 @@ smart-crop-yield-platform/
       App.jsx
     package.json
     .env                   VITE_API_URL=http://localhost:8000
-    .env.production        VITE_API_URL=https://your-backend-url.onrender.com
+    .env.production        VITE_API_URL= (empty for same-origin deployment)
   DEPLOYMENT.md
   render.yaml
 ```
@@ -55,6 +55,67 @@ uvicorn app.main:app --reload
 ```
 
 API docs: `http://localhost:8000/docs`
+
+## Google OAuth Setup
+
+Google login uses Google Identity Services and a verified Google ID token.
+
+1. Create a Google OAuth 2.0 **Web application** client in Google Cloud Console.
+2. Add these Authorized JavaScript Origins:
+
+```text
+http://localhost:5173
+http://127.0.0.1:5173
+https://your-render-service.onrender.com
+```
+
+3. Set the same OAuth Web Client ID in both environments:
+
+```text
+backend/.env:
+GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+
+frontend/.env:
+VITE_GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+```
+
+The frontend sends only Google's signed ID-token credential to the backend.
+The backend verifies the audience, issuer, signature, and verified-email claim
+before creating or linking a user account. A Google OAuth client secret is not
+needed for this Google Identity Services ID-token flow.
+
+For Render, set both `GOOGLE_CLIENT_ID` and `VITE_GOOGLE_CLIENT_ID` in the
+service environment. The frontend value is read at Vite build time.
+
+## Admin Dashboard
+
+The `/admin` route is available only to users whose database role is `admin`.
+The backend independently verifies this role for every `/api/admin/*` request.
+Registration cannot create administrator accounts; administrators must be
+provisioned in the database or promoted by an existing administrator.
+
+The admin dashboard reads real database values and provides:
+
+- User totals, active/suspended counts, and recent activity
+- Registration trends and district-wise statistics
+- Role and login-type distribution
+- Search and filters for district, taluk, village, role, status, and dates
+- Paginated user profiles
+- Prediction and associated sensor history
+- Account status, role, and ESP32 device assignment updates
+- CSV export without password hashes or OAuth credentials
+
+Bootstrap the first administrator from the backend directory:
+
+```bash
+python scripts/create_admin.py --email admin@example.com --name "Administrator"
+```
+
+The script prompts for a 12-character-or-longer password and never accepts the
+password on the command line. It promotes an existing account if the email
+already exists.
+
+The `student` role remains accepted as a legacy alias for `researcher`.
 
 ## Run Frontend
 
@@ -181,6 +242,8 @@ WEATHER_API_KEY=your_openweathermap_key
 OPENWEATHER_API_KEY=your_openweathermap_key
 WEATHER_UNITS=metric
 JWT_SECRET_KEY=your_secure_random_secret_key
+GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+VITE_GOOGLE_CLIENT_ID=...apps.googleusercontent.com
 ```
 
 > **Do NOT set `VITE_API_URL`** on Render. The frontend build uses
@@ -238,7 +301,8 @@ cd frontend
 npm run dev
 ```
 
-`frontend/.env` still has `VITE_API_URL=https://smart-crop-yield-platform-12.onrender.com` for local dev that targets the live backend.
+For local development, copy `frontend/.env.example` to `frontend/.env` and
+point `VITE_API_URL` to your local backend.
 
 ---
 
@@ -251,6 +315,7 @@ DATABASE_URL=sqlite:///./smart_crop.db
 JWT_SECRET_KEY=change-this-before-production
 OPENWEATHER_API_KEY=your_api_key_here
 WEATHER_API_KEY=your_api_key_here
+GOOGLE_CLIENT_ID=...apps.googleusercontent.com
 MODEL_DIR=./models
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
@@ -259,12 +324,14 @@ Frontend dev (`frontend/.env`):
 
 ```text
 VITE_API_URL=http://127.0.0.1:8000
+VITE_GOOGLE_CLIENT_ID=...apps.googleusercontent.com
 ```
 
 Frontend production (`frontend/.env.production`):
 
 ```text
-VITE_API_URL=https://smart-crop-yield-platform-12.onrender.com
+VITE_API_URL=
+VITE_GOOGLE_CLIENT_ID=...apps.googleusercontent.com
 ```
 
 ---

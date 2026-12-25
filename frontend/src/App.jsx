@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import ProtectedRoute from "./routes/ProtectedRoute";
+import AdminRoute from "./routes/AdminRoute";
 import AppLayout from "./AppLayout";
 
 import LoginPage from "./pages/LoginPage";
@@ -13,6 +14,10 @@ import WeatherPage from "./pages/WeatherPage";
 import IoTSensorPage from "./pages/IoTSensorPage";
 import HistoryPage from "./pages/HistoryPage";
 import ProfilePage from "./pages/ProfilePage";
+import AdminPage from "./pages/AdminPage";
+import AdminDataPage from "./pages/AdminDataPage";
+import RegionalAgriculturePage from "./pages/RegionalAgriculturePage";
+import DiseasePage from "./pages/DiseasePage";
 
 export default function App() {
   return (
@@ -38,6 +43,27 @@ export default function App() {
               <Route path="/sensors" element={<IoTSensorPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route
+                path="/regional-agriculture"
+                element={<RegionalAgriculturePage />}
+              />
+              <Route path="/disease" element={<DiseasePage />} />
+              <Route
+                path="/admin"
+                element={
+                  <AdminRoute>
+                    <AdminPage />
+                  </AdminRoute>
+                }
+              />
+              <Route
+                path="/admin/datasets"
+                element={
+                  <AdminRoute>
+                    <AdminDataPage />
+                  </AdminRoute>
+                }
+              />
             </Route>
 
             {/* Default redirect */}

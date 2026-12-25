@@ -1,4 +1,5 @@
 import logging
+import re
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,10 +7,24 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 import time
 
-from app.api import auth, predictions, sensors, weather
+from app.api import (
+    admin,
+    admin_datasets,
+    advisory,
+    agriculture,
+    auth,
+    community,
+    iot,
+    market,
+    disease,
+    predictions,
+    sensors,
+    weather,
+)
 from app.core.config import get_settings
 from sqlalchemy import inspect, text
-from app.db.session import Base, engine
+from app.db.session import Base, engine, SessionLocal
+from app.services.dataset_registry_service import ensure_dataset_registry
 # Configure logging
 logging.basicConfig(
     level=logging.INFO,
@@ -21,6 +36,9 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 
 settings = get_settings()
 Base.metadata.create_all(bind=engine)
+
+with SessionLocal() as registry_session:
+    ensure_dataset_registry(registry_session)
 
 
 
@@ -38,17 +56,24 @@ def ensure_sqlite_columns():
                 "email": "VARCHAR(255) DEFAULT ''",
                 "district": "VARCHAR(120)",
                 "taluk": "VARCHAR(120)",
+                "village": "VARCHAR(160)",
+                "state": "VARCHAR(120) DEFAULT 'Tamil Nadu'",
                 "language": "VARCHAR(20) DEFAULT 'en'",
                 "role": "VARCHAR(30) DEFAULT 'farmer'",
+                "account_status": "VARCHAR(20) DEFAULT 'active'",
                 "hashed_password": "VARCHAR(255) DEFAULT ''",
+                "profile_picture": "VARCHAR(2048)",
+                "device_id": "VARCHAR(50)",
                 "created_at": "DATETIME",
+                "last_login_at": "DATETIME",
+                "last_activity_at": "DATETIME",
             }
             for column_name, column_definition in user_columns.items():
                 if column_name not in existing_columns:
                     connection.execute(text(f"ALTER TABLE users ADD COLUMN {column_name} {column_definition}"))
                     logger.info("Added missing users.%s column", column_name)
             users_schema = connection.execute(text("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'")).scalar() or ""
-            if "UNIQUE (phone)" in users_schema:
+            if re.search(r"\bphone\b[^,]*\bunique\b", users_schema, re.IGNORECASE):
                 logger.info("Removing obsolete unique constraint from users.phone")
                 connection.execute(text("PRAGMA foreign_keys=off"))
                 connection.execute(text("""
@@ -57,16 +82,31 @@ def ensure_sqlite_columns():
                         name VARCHAR(120) NOT NULL,
                         phone VARCHAR(30),
                         email VARCHAR(255) NOT NULL,
+                        district VARCHAR(120),
+                        taluk VARCHAR(120),
+                        village VARCHAR(160),
+                        state VARCHAR(120) DEFAULT 'Tamil Nadu',
                         language VARCHAR(20) DEFAULT 'en',
                         role VARCHAR(30) DEFAULT 'farmer',
+                        account_status VARCHAR(20) DEFAULT 'active',
                         hashed_password VARCHAR(255) NOT NULL,
-                        created_at DATETIME
+                        profile_picture VARCHAR(2048),
+                        device_id VARCHAR(50),
+                        created_at DATETIME,
+                        last_login_at DATETIME,
+                        last_activity_at DATETIME
                     )
                 """))
                 connection.execute(text("""
                     INSERT INTO users_without_phone_unique
-                    (id, name, phone, email, language, role, hashed_password, created_at)
-                    SELECT id, name, phone, email, language, role, hashed_password, created_at
+                    (id, name, phone, email, district, taluk, village, state,
+                     language, role, account_status, hashed_password,
+                     profile_picture, device_id, created_at, last_login_at,
+                     last_activity_at)
+                    SELECT id, name, phone, email, district, taluk, village, state,
+                           language, role, account_status, hashed_password,
+                           profile_picture, device_id, created_at, last_login_at,
+                           last_activity_at
                     FROM users
                 """))
                 connection.execute(text("DROP TABLE users"))
@@ -74,6 +114,9 @@ def ensure_sqlite_columns():
                 connection.execute(text("CREATE INDEX IF NOT EXISTS ix_users_id ON users (id)"))
                 connection.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_email ON users (email)"))
                 connection.execute(text("CREATE INDEX IF NOT EXISTS ix_users_role ON users (role)"))
+                connection.execute(text("CREATE INDEX IF NOT EXISTS ix_users_account_status ON users (account_status)"))
+                connection.execute(text("CREATE INDEX IF NOT EXISTS ix_users_device_id ON users (device_id)"))
+                connection.execute(text("CREATE INDEX IF NOT EXISTS ix_users_last_activity_at ON users (last_activity_at)"))
                 connection.execute(text("CREATE INDEX IF NOT EXISTS ix_users_created_at ON users (created_at)"))
                 connection.execute(text("PRAGMA foreign_keys=on"))
 
@@ -98,11 +141,13 @@ def ensure_sqlite_columns():
                 "soil_raw": "FLOAT",
                 "pump_status": "VARCHAR(20) DEFAULT 'OFF'",
                 "esp32_status": "VARCHAR(30) DEFAULT 'offline'",
+                "user_id": "INTEGER",
             }
             for column_name, column_definition in sensor_columns.items():
                 if column_name not in existing_columns:
                     connection.execute(text(f"ALTER TABLE sensor_data ADD COLUMN {column_name} {column_definition}"))
                     logger.info("Added missing sensor_data.%s column", column_name)
+            connection.execute(text("CREATE INDEX IF NOT EXISTS ix_sensor_data_user_id ON sensor_data (user_id)"))
 
         if "sensor_calibration" in table_names:
             existing_columns = {column["name"] for column in inspector.get_columns("sensor_calibration")}
@@ -118,6 +163,74 @@ def ensure_sqlite_columns():
                     connection.execute(text(f"ALTER TABLE sensor_calibration ADD COLUMN {column_name} {column_definition}"))
                     logger.info("Added missing sensor_calibration.%s column", column_name)
 ensure_sqlite_columns()
+
+
+def ensure_postgresql_columns():
+    if engine.dialect.name != "postgresql":
+        return
+
+    inspector = inspect(engine)
+    table_names = set(inspector.get_table_names())
+    if "users" not in table_names:
+        return
+
+    existing_columns = {column["name"] for column in inspector.get_columns("users")}
+    user_columns = {
+        "village": "VARCHAR(160)",
+        "state": "VARCHAR(120) DEFAULT 'Tamil Nadu'",
+        "account_status": "VARCHAR(20) DEFAULT 'active'",
+        "profile_picture": "VARCHAR(2048)",
+        "device_id": "VARCHAR(50)",
+        "last_login_at": "TIMESTAMP",
+        "last_activity_at": "TIMESTAMP",
+    }
+    with engine.begin() as connection:
+        for column_name, column_definition in user_columns.items():
+            if column_name not in existing_columns:
+                connection.execute(
+                    text(
+                        f"ALTER TABLE users ADD COLUMN IF NOT EXISTS "
+                        f"{column_name} {column_definition}"
+                    )
+                )
+                logger.info("Added missing users.%s column", column_name)
+
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE users SET state = 'Tamil Nadu' "
+                "WHERE state IS NULL OR state = ''"
+            )
+        )
+        connection.execute(
+            text(
+                "UPDATE users SET account_status = 'active' "
+                "WHERE account_status IS NULL OR account_status = ''"
+            )
+        )
+
+    if "sensor_data" in table_names:
+        existing_sensor_columns = {
+            column["name"] for column in inspector.get_columns("sensor_data")
+        }
+        if "user_id" not in existing_sensor_columns:
+            with engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "ALTER TABLE sensor_data ADD COLUMN IF NOT EXISTS "
+                        "user_id INTEGER"
+                    )
+                )
+                connection.execute(
+                    text(
+                        "CREATE INDEX IF NOT EXISTS ix_sensor_data_user_id "
+                        "ON sensor_data (user_id)"
+                    )
+                )
+                logger.info("Added missing sensor_data.user_id column")
+
+
+ensure_postgresql_columns()
 
 app = FastAPI(title=settings.app_name, version="1.0.0")
 
@@ -163,6 +276,14 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(predictions.router, prefix="/api")
 app.include_router(sensors.router, prefix="/api")
 app.include_router(weather.router, prefix="/api")
+app.include_router(agriculture.router, prefix="/api")
+app.include_router(admin_datasets.router, prefix="/api")
+app.include_router(disease.router, prefix="/api")
+app.include_router(advisory.router, prefix="/api")
+app.include_router(iot.router, prefix="/api")
+app.include_router(market.router, prefix="/api")
+app.include_router(community.router, prefix="/api")
+app.include_router(admin.router, prefix="/api")
 
 from pathlib import Path
 from fastapi.staticfiles import StaticFiles

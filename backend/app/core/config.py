@@ -12,7 +12,11 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = 1440
     openweather_api_key: str = ""
     openweather_base_url: str = "https://api.openweathermap.org/data/2.5"
+    google_client_id: str = ""
     model_dir: str = "./models"
+    disease_model_path: str = ""
+    disease_labels_path: str = ""
+    disease_model_version: str = "not-configured"
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,"
         "http://localhost:5174,http://127.0.0.1:5174,"

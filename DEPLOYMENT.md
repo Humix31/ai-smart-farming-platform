@@ -24,6 +24,7 @@ ENVIRONMENT=production
 DATABASE_URL=postgresql://...
 JWT_SECRET_KEY=<strong-secret>
 OPENWEATHER_API_KEY=<key>
+GOOGLE_CLIENT_ID=<google-web-client-id>
 MODEL_DIR=./models
 CORS_ORIGINS=https://your-frontend-domain
 ```
@@ -56,7 +57,8 @@ dist
 5. Add:
 
 ```text
-VITE_API_BASE_URL=https://your-backend-domain/api
+VITE_API_URL=https://your-backend-domain
+VITE_GOOGLE_CLIENT_ID=<google-web-client-id>
 ```
 
 ## Railway Alternative
@@ -68,6 +70,7 @@ railway init
 railway add postgresql
 railway variables set JWT_SECRET_KEY=<strong-secret>
 railway variables set OPENWEATHER_API_KEY=<key>
+railway variables set GOOGLE_CLIENT_ID=<google-web-client-id>
 railway up
 ```
 
@@ -75,7 +78,8 @@ Frontend:
 
 ```bash
 railway init
-railway variables set VITE_API_BASE_URL=https://your-backend-domain/api
+railway variables set VITE_API_URL=https://your-backend-domain
+railway variables set VITE_GOOGLE_CLIENT_ID=<google-web-client-id>
 railway up
 ```
 

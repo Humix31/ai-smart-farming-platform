@@ -5,10 +5,11 @@ import { useTranslation } from "react-i18next";
 import { FiMail, FiLock, FiEye, FiEyeOff, FiFeather, FiAlertCircle, FiCheckCircle, FiLogIn } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
 import LanguageSelector from "../components/LanguageSelector";
+import GoogleLoginButton from "../components/GoogleLoginButton";
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const { login, authLoading, authError, authSuccess, setAuthError, setAuthSuccess, session } = useAuth();
+  const { login, googleLogin, authLoading, authError, authSuccess, setAuthError, setAuthSuccess, session } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,6 +29,11 @@ export default function LoginPage() {
     if (!email.trim()) { setAuthError(t("emailRequired")); return; }
     if (!password.trim()) { setAuthError(t("passwordRequired")); return; }
     const result = await login({ email: email.trim(), password, role });
+    if (result.ok) navigate("/dashboard", { replace: true });
+  }
+
+  async function handleGoogleCredential(credential) {
+    const result = await googleLogin(credential);
     if (result.ok) navigate("/dashboard", { replace: true });
   }
 
@@ -172,6 +178,7 @@ export default function LoginPage() {
                 >
                   <option value="farmer">{t("farmer")}</option>
                   <option value="officer">{t("agricultureOfficer")}</option>
+                  <option value="researcher">Researcher</option>
                   <option value="admin">{t("admin")}</option>
                 </select>
               </div>
@@ -194,6 +201,18 @@ export default function LoginPage() {
                   </span>
                 )}
               </button>
+
+              <div className="flex items-center gap-3 pt-1">
+                <span className="h-px flex-1 bg-white/10" />
+                <span className="text-xs text-white/40">or continue with</span>
+                <span className="h-px flex-1 bg-white/10" />
+              </div>
+
+              <GoogleLoginButton
+                onCredential={handleGoogleCredential}
+                onError={setAuthError}
+                disabled={authLoading}
+              />
 
               <p className="text-center text-sm text-white/50 pt-1">
                 {t("register")}?{" "}

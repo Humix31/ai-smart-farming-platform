@@ -1,7 +1,32 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { getCurrentUser, loginUser, registerUser } from "../services/api";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useState,
+} from "react";
+import {
+  getCurrentUser,
+  googleLoginUser,
+  loginUser,
+  registerUser,
+} from "../services/api";
 
 const AuthContext = createContext(null);
+
+function buildSession(data, me) {
+  return {
+    token: data.access_token,
+    id: me.id || data.id,
+    email: me.email || data.email,
+    role: me.role || data.role,
+    name: me.name || data.name,
+    district: me.district || data.district || null,
+    taluk: me.taluk || data.taluk || null,
+    village: me.village || data.village || null,
+    language: me.language || data.language || "en",
+    profile_picture: me.profile_picture || data.profile_picture || null,
+  };
+}
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(() => {
@@ -44,16 +69,60 @@ export function AuthProvider({ children }) {
       const status = err?.response?.status;
       const detail = err?.response?.data?.detail || "";
       const detailLower = typeof detail === "string" ? detail.toLowerCase() : "";
-      
+
       if (!err?.response) {
         setAuthError("Backend server is not running.");
-      } else if (status === 409 || detailLower.includes("already") || detailLower.includes("email")) {
+      } else if (
+        status === 409 ||
+        detailLower.includes("already") ||
+        detailLower.includes("email")
+      ) {
         setAuthError("This email is already registered. Please login instead.");
       } else if (status >= 500) {
-        console.error("Server Crash details: ", err?.response?.data || err.message);
         setAuthError("Server error");
       } else {
-        setAuthError(typeof detail === "string" ? detail : "Registration failed. Please try again.");
+        setAuthError(
+          typeof detail === "string"
+            ? detail
+            : "Registration failed. Please try again."
+        );
+      }
+      return { ok: false };
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
+  async function completeLogin(request) {
+    setAuthLoading(true);
+    setAuthError("");
+    setAuthSuccess("");
+    try {
+      localStorage.removeItem("smartCropToken");
+      const data = await request();
+      localStorage.setItem("smartCropToken", data.access_token);
+      const me = await getCurrentUser().catch(() => data);
+      const nextSession = buildSession(data, me);
+      localStorage.setItem("smartCropUser", JSON.stringify(nextSession));
+      setSession(nextSession);
+      return { ok: true, session: nextSession };
+    } catch (err) {
+      const status = err?.response?.status;
+      const detail = err?.response?.data?.detail || "";
+      if (!err?.response) {
+        setAuthError("Backend server is not running.");
+      } else if (status === 401 || status === 403 || status === 404) {
+        setAuthError(
+          typeof detail === "string" && detail
+            ? detail
+            : "Invalid email or password."
+        );
+      } else if (status >= 500) {
+        setAuthError("Server error");
+      } else {
+        setAuthError(
+          typeof detail === "string" ? detail : "Login failed."
+        );
       }
       return { ok: false };
     } finally {
@@ -62,40 +131,43 @@ export function AuthProvider({ children }) {
   }
 
   async function login(payload) {
+    return completeLogin(() => loginUser(payload));
+  }
+
+  async function googleLogin(credential) {
     setAuthLoading(true);
     setAuthError("");
     setAuthSuccess("");
     try {
       localStorage.removeItem("smartCropToken");
-      const data = await loginUser(payload);
+      const data = await googleLoginUser({ credential });
       localStorage.setItem("smartCropToken", data.access_token);
       const me = await getCurrentUser().catch(() => data);
-      const nextSession = {
-        token: data.access_token,
-        id: me.id || data.id,
-        email: me.email || data.email,
-        role: me.role || data.role,
-        name: me.name || data.name,
-        district: me.district || data.district || null,
-        taluk: me.taluk || data.taluk || null,
-        language: me.language || data.language || "en",
-      };
+      const nextSession = buildSession(data, me);
       localStorage.setItem("smartCropUser", JSON.stringify(nextSession));
       setSession(nextSession);
-      setAuthSuccess("");
       return { ok: true, session: nextSession };
     } catch (err) {
       const status = err?.response?.status;
       const detail = err?.response?.data?.detail || "";
       if (!err?.response) {
         setAuthError("Backend server is not running.");
-      } else if (status === 401 || status === 403 || status === 404) {
-        setAuthError("Invalid email or password.");
+      } else if (status === 401) {
+        setAuthError("Google login could not be verified.");
+      } else if (status === 403) {
+        setAuthError(
+          typeof detail === "string" && detail
+            ? detail
+            : "Your Google email is not verified."
+        );
+      } else if (status === 503) {
+        setAuthError("Google login is not configured.");
       } else if (status >= 500) {
-        console.error("Server Crash details: ", err?.response?.data || err.message);
-        setAuthError("Server error");
+        setAuthError("Google login server error.");
       } else {
-        setAuthError(typeof detail === "string" ? detail : "Login failed.");
+        setAuthError(
+          typeof detail === "string" ? detail : "Google login failed."
+        );
       }
       return { ok: false };
     } finally {
@@ -104,7 +176,20 @@ export function AuthProvider({ children }) {
   }
 
   return (
-    <AuthContext.Provider value={{ session, login, register, logout, authLoading, authError, authSuccess, setAuthError, setAuthSuccess }}>
+    <AuthContext.Provider
+      value={{
+        session,
+        login,
+        googleLogin,
+        register,
+        logout,
+        authLoading,
+        authError,
+        authSuccess,
+        setAuthError,
+        setAuthSuccess,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

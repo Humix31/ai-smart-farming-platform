@@ -1,7 +1,17 @@
 import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { FiGrid, FiFeather, FiCloudRain, FiCpu, FiUser } from "react-icons/fi";
+import {
+  FiGrid,
+  FiFeather,
+  FiCloudRain,
+  FiCpu,
+  FiUser,
+  FiShield,
+  FiBookOpen,
+  FiAlertCircle,
+} from "react-icons/fi";
+import { useAuth } from "../context/AuthContext";
 
 const NAV_ITEMS = [
   { key: "dashboard", path: "/dashboard", icon: FiGrid, labelKey: "dashboard" },
@@ -13,12 +23,46 @@ const NAV_ITEMS = [
 
 export default function MobileBottomNav() {
   const { t } = useTranslation();
+  const { session } = useAuth();
   const location = useLocation();
+  const navItems =
+    session?.role === "admin"
+      ? [
+          ...NAV_ITEMS,
+          {
+            key: "regional-agriculture",
+            path: "/regional-agriculture",
+            icon: FiBookOpen,
+            labelKey: "regionalAgriculture",
+          },
+          {
+            key: "disease",
+            path: "/disease",
+            icon: FiAlertCircle,
+            labelKey: "disease",
+          },
+          { key: "admin", path: "/admin", icon: FiShield, labelKey: "admin" },
+        ]
+      : [
+          ...NAV_ITEMS,
+          {
+            key: "regional-agriculture",
+            path: "/regional-agriculture",
+            icon: FiBookOpen,
+            labelKey: "regionalAgriculture",
+          },
+          {
+            key: "disease",
+            path: "/disease",
+            icon: FiAlertCircle,
+            labelKey: "disease",
+          },
+        ];
 
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 mobile-bottom-nav">
       <div className="flex items-center justify-around px-2 py-2">
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = location.pathname === item.path;
           return (

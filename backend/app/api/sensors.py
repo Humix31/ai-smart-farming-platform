@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
-from app.models.tables import SensorCalibration, SensorData
+from app.models.tables import SensorCalibration, SensorData, User
 from app.schemas.dto import SensorCalibrationIn, SensorCalibrationOut, SensorIn, SensorOut
 
 logger = logging.getLogger(__name__)
@@ -54,8 +54,16 @@ def ingest_sensor(payload: SensorIn, db: Session = Depends(get_db)):
         if esp32_status not in {"online", "offline"}:
             esp32_status = "online"  # gracefully accept unknown values
 
+        linked_user = (
+            db.query(User)
+            .filter(User.device_id == payload.device_id)
+            .first()
+            if payload.device_id
+            else None
+        )
         row = SensorData(
             **payload.model_dump(exclude={"pump_status", "esp32_status"}),
+            user_id=linked_user.id if linked_user else None,
             pump_status=pump_status,
             esp32_status=esp32_status,
         )
