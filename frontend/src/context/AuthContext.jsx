@@ -56,6 +56,14 @@ export function AuthProvider({ children }) {
     setAuthError("");
   }, []);
 
+  const updateSession = useCallback((patch) => {
+    setSession((current) => {
+      const next = { ...(current || {}), ...patch };
+      localStorage.setItem("smartCropUser", JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   async function register(payload) {
     setAuthLoading(true);
     setAuthError("");
@@ -183,6 +191,7 @@ export function AuthProvider({ children }) {
         googleLogin,
         register,
         logout,
+        updateSession,
         authLoading,
         authError,
         authSuccess,

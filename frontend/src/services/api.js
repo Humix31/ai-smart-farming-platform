@@ -62,6 +62,21 @@ export async function getCurrentUser() {
   return data;
 }
 
+export async function updateCurrentUser(payload) {
+  const { data } = await api.patch("/auth/me", payload);
+  return data;
+}
+
+export async function requestPasswordReset(payload) {
+  const { data } = await api.post("/auth/password-reset/request", payload);
+  return data;
+}
+
+export async function confirmPasswordReset(payload) {
+  const { data } = await api.post("/auth/password-reset/confirm", payload);
+  return data;
+}
+
 export async function getUsers() {
   const { data } = await api.get("/auth/users");
   return data;

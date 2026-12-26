@@ -9,6 +9,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import LanguageSelector from "../components/LanguageSelector";
 import { getDistrictLabel } from "../districtLabels.js";
+import { updateCurrentUser } from "../services/api";
 
 function ProfileItem({ icon: Icon, label, value }) {
   return (
@@ -26,10 +27,32 @@ function ProfileItem({ icon: Icon, label, value }) {
 
 export default function ProfilePage() {
   const { t, i18n } = useTranslation();
-  const { session, logout } = useAuth();
+  const { session, logout, updateSession } = useAuth();
   const navigate = useNavigate();
   const lang = i18n.resolvedLanguage || i18n.language;
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [editing, setEditing] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    name: session?.name || "",
+    phone: session?.phone || "",
+    district: session?.district || "",
+    taluk: session?.taluk || "",
+    village: session?.village || "",
+  });
+  const [profileMessage, setProfileMessage] = useState("");
+
+  async function saveProfile(event) {
+    event.preventDefault();
+    setProfileMessage("");
+    try {
+      const updated = await updateCurrentUser(profileForm);
+      updateSession(updated);
+      setProfileMessage("Profile updated.");
+      setEditing(false);
+    } catch (err) {
+      setProfileMessage(err?.response?.data?.detail || "Profile update failed.");
+    }
+  }
 
   function toggleDark() {
     const next = !dark;
@@ -67,13 +90,34 @@ export default function ProfilePage() {
 
       {/* Profile Info */}
       <div className="glass-card p-5 mb-5">
-        <h2 className="section-heading mb-3">Account Details</h2>
+        <div className="flex items-center justify-between mb-3">
+          <h2 className="section-heading">Account Details</h2>
+          <button className="btn-glass text-xs" onClick={() => setEditing((value) => !value)}>
+            {editing ? "Cancel" : "Edit profile"}
+          </button>
+        </div>
         <ProfileItem icon={FiUser} label={t("name")} value={session?.name} />
         <ProfileItem icon={FiMail} label={t("email")} value={session?.email} />
         <ProfileItem icon={FiShield} label={t("role")} value={session?.role} />
         <ProfileItem icon={FiMapPin} label={t("district")} value={session?.district ? getDistrictLabel(session.district, lang) : null} />
         <ProfileItem icon={FiMapPin} label={t("taluk")} value={session?.taluk} />
+        <ProfileItem icon={FiMapPin} label="Village" value={session?.village} />
       </div>
+
+      {editing && (
+        <form onSubmit={saveProfile} className="glass-card p-5 mb-5 farm-profile-edit">
+          <h2 className="section-heading mb-4">Farm Profile</h2>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <label className="form-group"><span className="form-label">Name</span><input className="form-field" value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} /></label>
+            <label className="form-group"><span className="form-label">Phone</span><input className="form-field" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} /></label>
+            <label className="form-group"><span className="form-label">District</span><input className="form-field" value={profileForm.district} onChange={(e) => setProfileForm({ ...profileForm, district: e.target.value })} /></label>
+            <label className="form-group"><span className="form-label">Taluk</span><input className="form-field" value={profileForm.taluk} onChange={(e) => setProfileForm({ ...profileForm, taluk: e.target.value })} /></label>
+            <label className="form-group sm:col-span-2"><span className="form-label">Village</span><input className="form-field" value={profileForm.village} onChange={(e) => setProfileForm({ ...profileForm, village: e.target.value })} /></label>
+          </div>
+          <button className="btn-emerald mt-4" type="submit">Save profile</button>
+          {profileMessage && <p className="text-xs mt-3" style={{ color: "var(--c-emerald)" }}>{profileMessage}</p>}
+        </form>
+      )}
 
       {/* Settings */}
       <div className="glass-card p-5 mb-5">

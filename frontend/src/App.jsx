@@ -21,6 +21,8 @@ import DiseasePage from "./pages/DiseasePage";
 import PublicLayout from "./components/PublicLayout";
 import HomePage from "./pages/HomePage";
 import PublicInfoPage from "./pages/PublicInfoPage";
+import OnboardingPage from "./pages/OnboardingPage";
+import PasswordResetPage from "./pages/PasswordResetPage";
 
 export default function App() {
   return (
@@ -42,6 +44,8 @@ export default function App() {
             {/* Public routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/forgot-password" element={<PasswordResetPage mode="request" />} />
+            <Route path="/reset-password" element={<PasswordResetPage mode="confirm" />} />
 
             {/* Protected routes — wrapped in sidebar layout */}
             <Route
@@ -57,6 +61,7 @@ export default function App() {
               <Route path="/sensors" element={<IoTSensorPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/onboarding" element={<OnboardingPage />} />
               <Route
                 path="/regional-agriculture"
                 element={<RegionalAgriculturePage />}
