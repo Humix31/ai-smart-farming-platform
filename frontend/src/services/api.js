@@ -37,7 +37,9 @@ export const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("smartCropToken");
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !config.skipAuth) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 });
 
@@ -242,6 +244,7 @@ export async function getWeatherByDistrict(district) {
 export async function getLatestSensorData(deviceId) {
   const { data } = await api.get("/sensors/latest", {
     params: deviceId ? { device_id: deviceId } : undefined,
+    skipAuth: true,
   });
   return data;
 }

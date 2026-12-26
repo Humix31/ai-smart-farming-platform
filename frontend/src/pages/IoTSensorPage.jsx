@@ -23,6 +23,8 @@ import {
   updateIoTDevice,
 } from "../services/api";
 
+const DEFAULT_DEVICE_ID = "ESP32-FARM-01";
+
 export default function IoTSensorPage() {
   const { t } = useTranslation();
 
@@ -49,15 +51,19 @@ export default function IoTSensorPage() {
   });
 
   useEffect(() => {
-    loadLatest();
     loadHistory();
     loadDevices();
     getSensorCalibration().then(setCalibration).catch(() => {});
-    const timer = setInterval(loadLatest, 5000);
-    return () => clearInterval(timer);
   }, []);
 
-  async function loadLatest(deviceId = selectedDeviceId) {
+  useEffect(() => {
+    const deviceId = selectedDeviceId || DEFAULT_DEVICE_ID;
+    loadLatest(deviceId);
+    const timer = setInterval(() => loadLatest(deviceId), 5000);
+    return () => clearInterval(timer);
+  }, [selectedDeviceId]);
+
+  async function loadLatest(deviceId = selectedDeviceId || DEFAULT_DEVICE_ID) {
     try {
       const d = await getLatestSensorData(deviceId || undefined);
       setSensor(d);
@@ -401,7 +407,7 @@ export default function IoTSensorPage() {
             <FiPower size={14} /> Pump OFF
           </button>
           <span className="text-sm" style={{ color: "var(--c-text-muted)" }}>
-            Actual relay state: <strong>{sensor?.pump_status || "Unavailable"}</strong>
+            ESP32 reported pump state: <strong>{sensor?.pump_status || "Unavailable"}</strong>
           </span>
         </div>
 
