@@ -7,10 +7,14 @@ from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user, security
-from app.core.device_auth import device_for_key
+from app.core.device_auth import (
+    device_for_key,
+    find_device_by_id,
+    normalize_device_id,
+)
 from app.core.rate_limit import check_rate_limit
 from app.db.session import get_db
-from app.models.tables import DeviceCommand, IoTDevice, SensorCalibration, SensorData, User
+from app.models.tables import DeviceCommand, SensorCalibration, SensorData, User
 from app.schemas.dto import SensorCalibrationIn, SensorCalibrationOut, SensorIn, SensorOut
 
 logger = logging.getLogger(__name__)
@@ -42,7 +46,9 @@ def ingest_sensor(
     """
     try:
         device = None
-        device_id = payload.device_id.strip() if payload.device_id else None
+        device_id = (
+            normalize_device_id(payload.device_id) if payload.device_id else None
+        )
         user_id = None
 
         if x_device_key:
@@ -53,11 +59,7 @@ def ingest_sensor(
             user_id = device.owner_user_id
             check_rate_limit(f"sensor:{device.device_id}", limit=12, window_seconds=60)
         elif device_id:
-            linked_device = (
-                db.query(IoTDevice)
-                .filter(IoTDevice.device_id == device_id)
-                .first()
-            )
+            linked_device = find_device_by_id(db, device_id)
             if linked_device:
                 user_id = linked_device.owner_user_id
             else:

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import secrets
 from datetime import datetime, timezone
 
@@ -7,7 +8,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
-from app.core.device_auth import device_for_id, hash_device_key
+from app.core.device_auth import (
+    device_for_id,
+    find_device_by_id,
+    hash_device_key,
+    normalize_device_id,
+)
 from app.core.rate_limit import check_rate_limit
 from app.db.session import get_db
 from app.models.tables import DeviceCommand, IoTDevice, IrrigationEvent, User
@@ -21,6 +27,7 @@ from app.schemas.dto import (
 )
 
 router = APIRouter(prefix="/iot", tags=["iot"])
+logger = logging.getLogger(__name__)
 
 
 @router.post("/devices/register", response_model=IoTDeviceRegisterResponse)
@@ -34,11 +41,8 @@ def register_device(
             status_code=422,
             detail="Pump ON threshold must be lower than the OFF threshold.",
         )
-    existing = (
-        db.query(IoTDevice)
-        .filter(IoTDevice.device_id == payload.device_id.strip())
-        .first()
-    )
+    normalized_device_id = normalize_device_id(payload.device_id)
+    existing = find_device_by_id(db, normalized_device_id)
     if existing:
         raise HTTPException(
             status_code=409,
@@ -48,7 +52,7 @@ def register_device(
     api_key = secrets.token_urlsafe(32)
     device = IoTDevice(
         owner_user_id=current_user.id,
-        device_id=payload.device_id.strip(),
+        device_id=normalized_device_id,
         api_key_hash=hash_device_key(api_key),
         name=payload.name,
         auto_irrigation=payload.auto_irrigation,
@@ -87,14 +91,9 @@ def update_device(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    device = (
-        db.query(IoTDevice)
-        .filter(
-            IoTDevice.owner_user_id == current_user.id,
-            IoTDevice.device_id == device_id.strip(),
-        )
-        .first()
-    )
+    device = find_device_by_id(db, device_id)
+    if device and device.owner_user_id != current_user.id:
+        device = None
     if not device:
         raise HTTPException(
             status_code=404,
@@ -125,14 +124,9 @@ def pump_control(
     current_user: User = Depends(get_current_user),
 ):
     check_rate_limit(f"pump:{current_user.id}", limit=20, window_seconds=60)
-    device = (
-        db.query(IoTDevice)
-        .filter(
-            IoTDevice.owner_user_id == current_user.id,
-            IoTDevice.device_id == payload.device_id.strip(),
-        )
-        .first()
-    )
+    device = find_device_by_id(db, payload.device_id)
+    if device and device.owner_user_id != current_user.id:
+        device = None
     if not device:
         raise HTTPException(
             status_code=404,
@@ -163,6 +157,13 @@ def pump_control(
     db.add(command)
     db.commit()
     db.refresh(command)
+    logger.info(
+        "Created pump command id=%s device_id=%s command=%s duration=%s",
+        command.id,
+        command.device_id,
+        command.command,
+        command.duration_seconds,
+    )
     return command
 
 
@@ -194,6 +195,7 @@ def pending_command(
     device_id: str,
     db: Session = Depends(get_db),
 ):
+    logger.info("Command polling device_id=%s", device_id)
     device = device_for_id(db, device_id)
     command = (
         db.query(DeviceCommand)
@@ -212,6 +214,13 @@ def pending_command(
         db.add(device)
         db.commit()
         db.refresh(command)
+        logger.info(
+            "Delivered command id=%s device_id=%s",
+            command.id,
+            command.device_id,
+        )
+    else:
+        logger.info("No pending command for device_id=%s", device.device_id)
     return command
 
 
@@ -222,6 +231,12 @@ def acknowledge_command(
     status: str,
     db: Session = Depends(get_db),
 ):
+    logger.info(
+        "Command acknowledgment id=%s device_id=%s status=%s",
+        command_id,
+        device_id,
+        status,
+    )
     device = device_for_id(db, device_id)
     command = (
         db.query(DeviceCommand)
@@ -249,4 +264,10 @@ def acknowledge_command(
         )
     )
     db.commit()
+    logger.info(
+        "Acknowledged command id=%s device_id=%s status=%s",
+        command.id,
+        command.device_id,
+        command.status,
+    )
     return {"command_id": command.id, "status": command.status}
