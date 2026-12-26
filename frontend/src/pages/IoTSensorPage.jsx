@@ -36,7 +36,7 @@ export default function IoTSensorPage() {
   const [calibMsg, setCalibMsg] = useState("");
   const [showCalib, setShowCalib] = useState(false);
   const [devices, setDevices] = useState([]);
-  const [selectedDeviceId, setSelectedDeviceId] = useState("");
+  const [selectedDeviceId, setSelectedDeviceId] = useState(DEFAULT_DEVICE_ID);
   const [commandLoading, setCommandLoading] = useState(false);
   const [commandMessage, setCommandMessage] = useState("");
   const [commandStatus, setCommandStatus] = useState("");

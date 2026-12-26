@@ -239,6 +239,8 @@ void setup() {
 
 void loop() {
   if (WiFi.status() != WL_CONNECTED) {
+    digitalWrite(PUMP_RELAY_PIN, HIGH);
+    pumpTimerActive = false;
     connectWiFi();
   }
 
