@@ -51,9 +51,9 @@ export default function HomePage() {
 
       <section className="welcome-section">
         <motion.div {...reveal} className="welcome-copy">
-          <p className="eyebrow">Welcome to Your Farm AI</p>
+          <p className="eyebrow">Welcome to Smart Farm AI</p>
           <h2>Where nature meets <em>intelligence.</em></h2>
-          <p>Your Farm AI brings crop prediction, disease analysis, weather, soil and sensor data into one calm, easy-to-use platform. Less guesswork. Better decisions. A healthier farm.</p>
+          <p>Smart Farm AI brings crop prediction, disease analysis, weather, soil and sensor data into one calm, easy-to-use platform. Less guesswork. Better decisions. A healthier farm.</p>
           <Link to="/about" className="text-link">Discover our story <FiArrowRight /></Link>
         </motion.div>
         <motion.div {...reveal} className="welcome-visual">
@@ -65,7 +65,7 @@ export default function HomePage() {
       <section className="solutions-section">
         <motion.div {...reveal} className="section-heading-row">
           <div><p className="eyebrow">Smart Agriculture Solutions</p><h2>Everything your farm needs,<br /><em>beautifully connected.</em></h2></div>
-          <p>From a field-level view to real-time decisions, Your Farm AI creates a clearer picture of your farm.</p>
+          <p>From a field-level view to real-time decisions, Smart Farm AI creates a clearer picture of your farm.</p>
         </motion.div>
         <div className="solution-grid">
           {solutions.map((item, index) => (
@@ -117,7 +117,7 @@ export default function HomePage() {
 
       <section className="process-section">
         <motion.div {...reveal} className="process-title">
-          <p className="eyebrow">How Your Farm AI Works</p>
+          <p className="eyebrow">How Smart Farm AI Works</p>
           <h2>From field to <em>focus.</em></h2>
         </motion.div>
         <div className="process-grid">
@@ -135,7 +135,7 @@ export default function HomePage() {
           <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=1300&q=90" alt="Green agricultural field" />
         </motion.div>
         <motion.div {...reveal} className="benefit-copy">
-          <p className="eyebrow">Why Choose Your Farm AI</p>
+          <p className="eyebrow">Why Choose Smart Farm AI</p>
           <h2>Designed around<br /><em>the farmer.</em></h2>
           <div className="benefit-list">
             <span><FiUserCheck /><b>Easy to use</b><small>Clear information without technical complexity.</small></span>
@@ -150,7 +150,7 @@ export default function HomePage() {
         <motion.div {...reveal} className="cta-copy">
           <p className="eyebrow light">Farmer Benefits</p>
           <h2>Grow with <em>confidence.</em></h2>
-          <p>Join Your Farm AI and turn live farm information into a smarter, more sustainable future.</p>
+          <p>Join Smart Farm AI and turn live farm information into a smarter, more sustainable future.</p>
           <div><Link to="/register" className="gold-btn">Get Started <FiArrowRight /></Link><Link to="/login" className="transparent-btn">Farmer Login</Link></div>
         </motion.div>
       </section>

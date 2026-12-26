@@ -64,7 +64,7 @@ export default function RegisterPage() {
 
   return (
     <FarmAuthShell eyebrow="Create your account" title="Create your farm account">
-      <p className="farm-auth-intro">Join Your Farm AI for crop intelligence, live weather and connected field monitoring.</p>
+      <p className="farm-auth-intro">Join Smart Farm AI for crop intelligence, live weather and connected field monitoring.</p>
       {error && <div className="farm-form-alert"><FiAlertCircle /> {error}</div>}
       {authSuccess && <div className="farm-form-success">{authSuccess}</div>}
       <form className="farm-auth-form farm-register-form" onSubmit={submit}>

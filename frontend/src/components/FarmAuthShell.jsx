@@ -11,7 +11,7 @@ export default function FarmAuthShell({ eyebrow, title, children }) {
         <div className="farm-auth-shade" />
         <Link to="/" className="farm-auth-brand">
           <span><FiFeather /></span>
-          <b>YOUR FARM <em>AI</em></b>
+          <b>SMART FARM <em>AI</em></b>
         </Link>
         <motion.div
           initial={{ opacity: 0, y: 24 }}

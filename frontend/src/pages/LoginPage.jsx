@@ -35,7 +35,7 @@ export default function LoginPage() {
   }
 
   return (
-    <FarmAuthShell eyebrow="Welcome back" title="Sign in to Your Farm AI">
+    <FarmAuthShell eyebrow="Welcome back" title="Sign in to Smart Farm AI">
       <p className="farm-auth-intro">Access your live farm control center, AI insights and sensor monitoring.</p>
       {authError && <div className="farm-form-alert"><FiAlertCircle /> {authError}</div>}
       <form className="farm-auth-form" onSubmit={submit}>
@@ -64,7 +64,7 @@ export default function LoginPage() {
       </form>
       <div className="farm-auth-divider"><span>or continue with</span></div>
       <GoogleLoginButton onCredential={googleCredential} onError={setAuthError} disabled={authLoading} />
-      <p className="farm-auth-switch">New to Your Farm AI? <Link to="/register">Create your account</Link></p>
+      <p className="farm-auth-switch">New to Smart Farm AI? <Link to="/register">Create your account</Link></p>
     </FarmAuthShell>
   );
 }

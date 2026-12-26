@@ -23,7 +23,7 @@ export default function AppLayout() {
   const location = useLocation();
   const { session } = useAuth();
   const pathKey = location.pathname.replace("/", "");
-  const [title, subtitle] = PAGE_LABELS[pathKey] || ["Your Farm AI", "Farm intelligence"];
+  const [title, subtitle] = PAGE_LABELS[pathKey] || ["Smart Farm AI", "Farm intelligence"];
 
   return (
     <div className="app-layout">
@@ -31,7 +31,7 @@ export default function AppLayout() {
       <main className="app-main">
         <header className="farm-control-bar">
           <div>
-            <span>Your Farm AI</span>
+            <span>Smart Farm AI</span>
             <FiChevronRight />
             <b>{title}</b>
           </div>

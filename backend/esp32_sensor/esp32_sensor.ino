@@ -237,7 +237,7 @@ void setup() {
   digitalWrite(PUMP_RELAY_PIN, HIGH);
 
   connectWiFi();
-  Serial.println("[System] Your Farm AI ESP32 node ready.");
+  Serial.println("[System] Smart Farm AI ESP32 node ready.");
 }
 
 void loop() {

@@ -54,7 +54,7 @@ export default function OnboardingPage() {
       <div className="onboarding-visual">
         <div />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <p>Welcome to Your Farm AI</p>
+          <p>Welcome to Smart Farm AI</p>
           <h1>Your farm,<br /><em>clearly connected.</em></h1>
           <span>Set your location and primary crop to personalize your farm control center.</span>
         </motion.div>

@@ -84,7 +84,7 @@ export default function FloatingSidebar() {
           </span>
           {!collapsed && (
             <span className="text-sm font-extrabold truncate leading-none" style={{ color: "var(--c-text)" }}>
-              Your Farm AI
+              Smart Farm AI
             </span>
           )}
         </div>
