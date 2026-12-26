@@ -84,7 +84,7 @@ export default function AdminPage() {
     try {
       setAnalytics(await getAdminAnalytics());
     } catch (err) {
-      setError(err?.response?.data?.detail || "Failed to load admin analytics.");
+      setError(err?.response?.data?.detail || "Unable to load admin analytics.");
     }
   }
 
@@ -103,7 +103,7 @@ export default function AdminPage() {
       setUsersPage(data);
       setPage(nextPage);
     } catch (err) {
-      setError(err?.response?.data?.detail || "Failed to load users.");
+      setError(err?.response?.data?.detail || "Unable to load users.");
     } finally {
       setLoading(false);
     }
@@ -144,7 +144,7 @@ export default function AdminPage() {
       setEditStatus(detail.user.account_status);
       setEditDeviceId(detail.user.device_id || "");
     } catch (err) {
-      setDetailError(err?.response?.data?.detail || "Failed to load user details.");
+      setDetailError(err?.response?.data?.detail || "Unable to load user details.");
     } finally {
       setDetailLoading(false);
     }
@@ -160,11 +160,11 @@ export default function AdminPage() {
         device_id: editDeviceId || null,
       });
       setSelectedUser((current) => ({ ...current, user: updated }));
-      setUpdateMessage("User settings updated.");
+      setUpdateMessage("User settings updated successfully.");
       await loadUsers(page);
       await loadAnalytics();
     } catch (err) {
-      setUpdateMessage(err?.response?.data?.detail || "Failed to update user.");
+      setUpdateMessage(err?.response?.data?.detail || "Unable to update the user. Please try again.");
     }
   }
 
@@ -182,7 +182,7 @@ export default function AdminPage() {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(err?.response?.data?.detail || "Failed to export users.");
+      setError(err?.response?.data?.detail || "Unable to export users. Please try again.");
     }
   }
 
@@ -225,7 +225,7 @@ export default function AdminPage() {
             Admin Dashboard
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--c-text-muted)" }}>
-            Real-time registered-user and platform analytics
+            Registered-user and platform analytics
           </p>
         </div>
         <button onClick={downloadCsv} className="btn-glass flex items-center gap-2">
@@ -242,25 +242,25 @@ export default function AdminPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard
           icon={FiUsers}
-          label="Registered Users"
+          label="Registered users"
           value={analytics?.total_users ?? "—"}
           tone="bg-emerald-500/15 text-emerald-400"
         />
         <StatCard
           icon={FiCheckCircle}
-          label="Active Accounts"
+          label="Active accounts"
           value={analytics?.active_users ?? "—"}
           tone="bg-sky-500/15 text-sky-400"
         />
         <StatCard
           icon={FiCalendar}
-          label="New in 30 Days"
+          label="New in the last 30 days"
           value={analytics?.newly_registered_30_days ?? "—"}
           tone="bg-violet-500/15 text-violet-400"
         />
         <StatCard
           icon={FiActivity}
-          label="Active in 15 Minutes"
+          label="Active in the last 15 minutes"
           value={analytics?.recently_active_15_minutes ?? "—"}
           tone="bg-amber-500/15 text-amber-400"
         />
@@ -268,7 +268,7 @@ export default function AdminPage() {
 
       <div className="grid lg:grid-cols-3 gap-4 mb-6">
         <div className="glass-card p-5 lg:col-span-2">
-          <h2 className="section-heading mb-4">Registration Trends</h2>
+          <h2 className="section-heading mb-4">Registration trends</h2>
           <div className="h-72">
             <Line
               data={registrationChart}
@@ -277,7 +277,7 @@ export default function AdminPage() {
           </div>
         </div>
         <div className="glass-card p-5">
-          <h2 className="section-heading mb-4">Role Distribution</h2>
+          <h2 className="section-heading mb-4">Role distribution</h2>
           <div className="h-72">
             <Doughnut
               data={roleChart}
@@ -288,7 +288,7 @@ export default function AdminPage() {
       </div>
 
       <div className="glass-card p-5 mb-6">
-        <h2 className="section-heading mb-4">Users by District</h2>
+        <h2 className="section-heading mb-4">Users by district</h2>
         <div className="h-72">
           <Bar
             data={districtChart}
@@ -297,7 +297,7 @@ export default function AdminPage() {
         </div>
 
         <div className="glass-card p-5 mb-6">
-          <h2 className="section-heading mb-4">Top Villages by Registered Users</h2>
+          <h2 className="section-heading mb-4">Top villages by registered users</h2>
           {analytics?.village_counts?.length ? (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {analytics.village_counts.map((item) => (
@@ -407,7 +407,7 @@ export default function AdminPage() {
           </div>
         </div>
         <div className="flex gap-2 mt-4">
-          <button type="submit" className="btn-emerald">Apply Filters</button>
+          <button type="submit" className="btn-emerald">Apply filters</button>
           <button type="button" onClick={clearFilters} className="btn-glass">
             Clear
           </button>
@@ -417,7 +417,7 @@ export default function AdminPage() {
       <div className="glass-card overflow-hidden">
         <div className="p-4 border-b" style={{ borderColor: "var(--c-border)" }}>
           <p className="text-sm font-semibold" style={{ color: "var(--c-text)" }}>
-            Registered Users ({usersPage.total})
+            Registered users ({usersPage.total})
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -496,7 +496,7 @@ export default function AdminPage() {
           >
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-xl font-black" style={{ color: "var(--c-text)" }}>
-                User Profile
+                User profile
               </h2>
               <button
                 onClick={() => setSelectedUser(null)}
@@ -552,10 +552,10 @@ export default function AdminPage() {
                   </div>
                 </DetailSection>
 
-                <DetailSection title="OAuth Accounts">
+                <DetailSection title="Connected Google Accounts">
                   {selectedUser.oauth_accounts.length === 0 ? (
                     <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>
-                      This account uses email/password login.
+                      This account uses email and password sign-in.
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -577,7 +577,7 @@ export default function AdminPage() {
                   )}
                 </DetailSection>
 
-                <DetailSection title="Account Management">
+                <DetailSection title="Account management">
                   <div className="grid sm:grid-cols-3 gap-3">
                     <div className="form-group">
                       <label className="form-label">Role</label>
@@ -596,7 +596,7 @@ export default function AdminPage() {
                       </select>
                     </div>
                     <div className="form-group">
-                      <label className="form-label">ESP32 Device ID</label>
+                      <label className="form-label">ESP32 device ID</label>
                       <input
                         className="form-field"
                         value={editDeviceId}
@@ -605,14 +605,14 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <button onClick={saveUserChanges} className="btn-emerald mt-4">
-                    Save Changes
+                    Save changes
                   </button>
                   {updateMessage && (
                     <p className="text-sm mt-3" style={{ color: "var(--c-emerald)" }}>{updateMessage}</p>
                   )}
                 </DetailSection>
 
-                <DetailSection title="Prediction History">
+                <DetailSection title="Prediction history">
                   {selectedUser.prediction_history.length === 0 ? (
                     <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No predictions recorded.</p>
                   ) : (
@@ -631,7 +631,7 @@ export default function AdminPage() {
                   )}
                 </DetailSection>
 
-                <DetailSection title="Sensor History">
+                <DetailSection title="Sensor history">
                   {selectedUser.sensor_history.length === 0 ? (
                     <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No associated sensor readings.</p>
                   ) : (
@@ -661,7 +661,7 @@ export default function AdminPage() {
                   )}
                 </DetailSection>
 
-                <DetailSection title="Recent Activity">
+                <DetailSection title="Recent activity">
                   {selectedUser.activities.length === 0 ? (
                     <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No activity records.</p>
                   ) : (
@@ -678,7 +678,7 @@ export default function AdminPage() {
                   )}
                 </DetailSection>
 
-                <DetailSection title="Audit Log">
+                <DetailSection title="Audit log">
                   {selectedUser.audit_logs.length === 0 ? (
                     <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No administrative changes recorded.</p>
                   ) : (

@@ -43,7 +43,7 @@ export default function OnboardingPage() {
       localStorage.setItem("smartCropPreference", form.crop);
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      setError(err?.response?.data?.detail || "Farm details could not be saved.");
+      setError(err?.response?.data?.detail || "Unable to save your farm details. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -54,14 +54,14 @@ export default function OnboardingPage() {
       <div className="onboarding-visual">
         <div />
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <p>Welcome to Smart Farm AI</p>
+          <p>Welcome to Your Farm AI</p>
           <h1>Your farm,<br /><em>clearly connected.</em></h1>
           <span>Set your location and primary crop to personalize your farm control center.</span>
         </motion.div>
       </div>
       <section className="onboarding-form">
         <form onSubmit={submit}>
-          <p className="farm-auth-eyebrow">Farm setup · Step 1 of 1</p>
+          <p className="farm-auth-eyebrow">Farm setup</p>
           <h2>Tell us about your farm</h2>
           <p>These details personalize weather, regional information and crop guidance.</p>
           {error && <div className="farm-form-alert">{error}</div>}
@@ -79,7 +79,7 @@ export default function OnboardingPage() {
             ))}
           </div>
           <button className="farm-primary-button" disabled={saving}>
-            {saving ? "Saving farm details…" : "Complete farm setup"} <FiArrowRight />
+            {saving ? "Saving farm details..." : "Save farm details"} <FiArrowRight />
           </button>
           <small><FiMapPin /> Your location is used only for farm intelligence and account personalization.</small>
         </form>

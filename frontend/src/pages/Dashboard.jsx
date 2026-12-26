@@ -106,8 +106,8 @@ export default function Dashboard() {
       <div className="dash-grid-4 mb-6">
         <QuickStatCard
           icon={FiFeather}
-          label="Start Predicting"
-          value="Predict Yield"
+          label="Crop Yield Prediction"
+          value="Generate Prediction"
           color="bg-emerald-500/20 text-emerald-400"
           to="/predict"
         />
@@ -128,7 +128,7 @@ export default function Dashboard() {
         <QuickStatCard
           icon={FiCpu}
           label="ESP32 Sensor"
-          value={sensor ? `${sensor.temperature}°C` : "No data"}
+          value={sensor ? `${sensor.temperature}°C` : "No live data"}
           color="bg-amber-500/20 text-amber-400"
           to="/sensors"
         />
@@ -147,7 +147,7 @@ export default function Dashboard() {
         </div>
 
         <div className="flex flex-col gap-3">
-          <h2 className="section-heading">IoT Sensor Dashboard</h2>
+          <h2 className="section-heading">IoT Sensor Monitoring</h2>
           <IoTSensorWidget sensor={sensor} loading={sensorLoading} compact />
         </div>
       </div>
@@ -156,7 +156,7 @@ export default function Dashboard() {
       <div className="dash-grid-2">
         {/* Latest Prediction */}
         <div className="flex flex-col gap-3">
-          <h2 className="section-heading">Latest Prediction</h2>
+          <h2 className="section-heading">Latest Crop Prediction</h2>
           {historyLoading ? (
             <div className="glass-card p-5 animate-pulse text-sm" style={{ color: "var(--c-text-faint)" }}>
               {t("authWorking")}
@@ -169,7 +169,7 @@ export default function Dashboard() {
               </div>
               <p className="text-4xl font-black mb-1" style={{ color: "var(--c-emerald)" }}>
                 {latestPrediction.prediction}
-                <span className="text-sm font-medium ml-2" style={{ color: "var(--c-text-faint)" }}>tons/ha</span>
+                <span className="text-sm font-medium ml-2" style={{ color: "var(--c-text-faint)" }}>tons per hectare</span>
               </p>
               <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>
                 <FiMapPin size={12} className="inline mr-1" />
@@ -182,9 +182,9 @@ export default function Dashboard() {
           ) : (
             <div className="glass-card p-5 text-center flex-1">
               <FiActivity size={28} className="mx-auto mb-2" style={{ color: "var(--c-text-faint)" }} />
-              <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No predictions yet.</p>
+              <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No crop predictions yet.</p>
               <Link to="/predict" className="btn-emerald mt-3 text-xs inline-flex items-center gap-1">
-                Make first prediction <FiArrowRight size={11} />
+                Generate your first prediction <FiArrowRight size={11} />
               </Link>
             </div>
           )}
@@ -192,13 +192,13 @@ export default function Dashboard() {
 
         {/* Farming Advisory */}
         <div className="flex flex-col gap-3">
-          <h2 className="section-heading">Farming Advisory</h2>
+          <h2 className="section-heading">Farm Advisory</h2>
           <div className="glass-card p-5 space-y-3 flex-1">
             {weather && Number(weather.rainfall) > 20 ? (
               <div className="advisory-card advisory-warn">
                 <span className="text-lg shrink-0">⚠️</span>
                 <div>
-                  <p className="font-bold text-sm" style={{ color: "var(--c-text)" }}>Heavy Rain Alert</p>
+                  <p className="font-bold text-sm" style={{ color: "var(--c-text)" }}>Heavy Rain Risk</p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--c-text-muted)" }}>{t("heavyRainAlert")}</p>
                 </div>
               </div>
@@ -206,7 +206,7 @@ export default function Dashboard() {
               <div className="advisory-card advisory-good">
                 <span className="text-lg shrink-0">☀️</span>
                 <div>
-                  <p className="font-bold text-sm" style={{ color: "var(--c-text)" }}>Good Farming Weather</p>
+                  <p className="font-bold text-sm" style={{ color: "var(--c-text)" }}>Favorable Farming Weather</p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--c-text-muted)" }}>{t("normalWeatherAlert")}</p>
                 </div>
               </div>
@@ -214,16 +214,16 @@ export default function Dashboard() {
             <div className="advisory-card advisory-info">
               <span className="text-lg shrink-0">💧</span>
               <div>
-                <p className="font-bold text-sm" style={{ color: "var(--c-text)" }}>Soil Moisture Check</p>
+                <p className="font-bold text-sm" style={{ color: "var(--c-text)" }}>Soil Moisture</p>
                 <p className="text-xs mt-0.5" style={{ color: "var(--c-text-muted)" }}>
                   {sensor
-                    ? `Current: ${Math.round(sensor.soil_moisture ?? 0)}% — ${sensor.soil_moisture < 30 ? "Needs irrigation" : "Moisture is adequate"}`
-                    : "Connect ESP32 sensor for real-time readings."}
+                    ? `Current soil moisture: ${Math.round(sensor.soil_moisture ?? 0)}% — ${sensor.soil_moisture < 30 ? "Irrigation is recommended" : "Moisture is adequate"}`
+                    : "Connect an ESP32 sensor to view live readings."}
                 </p>
               </div>
             </div>
             <Link to="/predict" className="btn-emerald w-full text-center text-sm mt-2">
-              Get Full Crop Prediction →
+              Generate Crop Prediction →
             </Link>
           </div>
         </div>

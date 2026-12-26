@@ -22,12 +22,12 @@ function loadGoogleIdentityServices() {
       if (window.google?.accounts?.id) {
         resolve();
       } else {
-        reject(new Error("Google Identity Services failed to initialize."));
+        reject(new Error("Google sign-in could not be initialized."));
       }
     };
 
     const handleError = () => {
-      reject(new Error("Google Identity Services could not be loaded."));
+      reject(new Error("Google sign-in could not be loaded."));
     };
 
     if (existing) {
@@ -66,7 +66,7 @@ export default function GoogleLoginButton({
   useEffect(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim();
     if (!clientId) {
-      setLoadError("Google login is not configured.");
+      setLoadError("Google sign-in is unavailable.");
       return;
     }
 
@@ -80,13 +80,13 @@ export default function GoogleLoginButton({
           client_id: clientId,
           callback: ({ credential }) => {
             if (!credential) {
-              errorRef.current?.("Google login did not return a credential.");
+              errorRef.current?.("Google sign-in did not return a credential.");
               return;
             }
             credentialRef.current?.(credential);
           },
           cancel_callback: () => {
-            errorRef.current?.("Google sign-in was cancelled.");
+            errorRef.current?.("Google sign-in was canceled.");
           },
         });
 
@@ -103,7 +103,7 @@ export default function GoogleLoginButton({
       })
       .catch((error) => {
         if (cancelled) return;
-        const message = error?.message || "Google login could not be loaded.";
+        const message = error?.message || "Google sign-in could not be loaded.";
         setLoadError(message);
         errorRef.current?.(message);
       });

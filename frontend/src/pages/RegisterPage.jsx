@@ -63,8 +63,8 @@ export default function RegisterPage() {
   const error = formError || authError;
 
   return (
-    <FarmAuthShell eyebrow="Create your account" title="Start your smarter farm">
-      <p className="farm-auth-intro">Join Smart Farm AI for crop intelligence, live weather and connected field monitoring.</p>
+    <FarmAuthShell eyebrow="Create your account" title="Create your farm account">
+      <p className="farm-auth-intro">Join Your Farm AI for crop intelligence, live weather and connected field monitoring.</p>
       {error && <div className="farm-form-alert"><FiAlertCircle /> {error}</div>}
       {authSuccess && <div className="farm-form-success">{authSuccess}</div>}
       <form className="farm-auth-form farm-register-form" onSubmit={submit}>
@@ -73,12 +73,12 @@ export default function RegisterPage() {
           <label><span>Email address</span><div><FiMail /><input type="email" value={form.email} onChange={(e) => update("email", e.target.value)} placeholder="you@example.com" /></div></label>
           <label><span>Phone <small>optional</small></span><div><FiPhone /><input value={form.phone} onChange={(e) => update("phone", e.target.value)} placeholder="+91" /></div></label>
           <label><span>Account type</span><select value={form.role} onChange={(e) => update("role", e.target.value)}><option value="farmer">Farmer</option><option value="officer">Agriculture Officer</option><option value="researcher">Researcher</option></select></label>
-          <label><span>Password</span><div><FiLock /><input type={showPassword ? "text" : "password"} value={form.password} onChange={(e) => update("password", e.target.value)} placeholder="Minimum 6 characters" /><button type="button" onClick={() => setShowPassword((value) => !value)}>{showPassword ? <FiEyeOff /> : <FiEye />}</button></div></label>
-          <label><span>Confirm password</span><div><FiLock /><input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={(e) => update("confirmPassword", e.target.value)} placeholder="Repeat password" /></div></label>
+          <label><span>Password</span><div><FiLock /><input type={showPassword ? "text" : "password"} value={form.password} onChange={(e) => update("password", e.target.value)} placeholder="At least 6 characters" /><button type="button" onClick={() => setShowPassword((value) => !value)}>{showPassword ? <FiEyeOff /> : <FiEye />}</button></div></label>
+          <label><span>Confirm password</span><div><FiLock /><input type={showPassword ? "text" : "password"} value={form.confirmPassword} onChange={(e) => update("confirmPassword", e.target.value)} placeholder="Re-enter password" /></div></label>
           <label><span>District</span><select value={form.district} onChange={(e) => update("district", e.target.value)}>{districts.map((item) => <option key={item}>{item}</option>)}</select></label>
           <label><span>Taluk</span><select value={form.taluk} onChange={(e) => update("taluk", e.target.value)}><option value="">Select taluk</option>{taluks.map((item) => <option key={item}>{item}</option>)}</select></label>
         </div>
-        <button disabled={authLoading}>{authLoading ? "Creating account…" : "Create your account"} <FiArrowRight /></button>
+        <button disabled={authLoading}>{authLoading ? "Creating account..." : "Create your account"} <FiArrowRight /></button>
       </form>
       <div className="farm-auth-divider"><span>or sign up with</span></div>
       <GoogleLoginButton onCredential={googleCredential} onError={setAuthError} disabled={authLoading} />

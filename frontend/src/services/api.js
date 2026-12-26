@@ -262,6 +262,34 @@ export async function saveSensorCalibration(payload) {
   return data;
 }
 
+export async function getIoTDevices() {
+  const { data } = await api.get("/iot/devices");
+  return data;
+}
+
+export async function registerIoTDevice(payload) {
+  const { data } = await api.post("/iot/devices/register", payload);
+  return data;
+}
+
+export async function updateIoTDevice(deviceId, payload) {
+  const { data } = await api.patch(
+    `/iot/devices/${encodeURIComponent(deviceId)}`,
+    payload
+  );
+  return data;
+}
+
+export async function sendPumpCommand(payload) {
+  const { data } = await api.post("/iot/pump-control", payload);
+  return data;
+}
+
+export async function getPumpCommandStatus(commandId) {
+  const { data } = await api.get(`/iot/commands/status/${commandId}`);
+  return data;
+}
+
 // Location: backend has no REST endpoints; data lives in src/data/tamilNaduLocations.js
 // These wrappers exist for future backend integration
 export async function getDistricts() {

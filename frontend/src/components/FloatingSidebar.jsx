@@ -84,7 +84,7 @@ export default function FloatingSidebar() {
           </span>
           {!collapsed && (
             <span className="text-sm font-extrabold truncate leading-none" style={{ color: "var(--c-text)" }}>
-              Smart Farm AI
+              Your Farm AI
             </span>
           )}
         </div>
@@ -159,7 +159,7 @@ export default function FloatingSidebar() {
             title="Toggle sidebar"
           >
             <FiChevronRight size={18} className={`shrink-0 transition-transform ${collapsed ? "rotate-0" : "rotate-180"}`} />
-            {!collapsed && <span className="text-xs" style={{ color: "var(--c-text-faint)" }}>Collapse</span>}
+            {!collapsed && <span className="text-xs" style={{ color: "var(--c-text-faint)" }}>Collapse sidebar</span>}
           </button>
         </div>
       </div>

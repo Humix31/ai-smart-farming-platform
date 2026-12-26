@@ -47,7 +47,7 @@ export default function AdminDataPage() {
       setDatasets(datasetData || []);
       setHistory(historyData || []);
     } catch (err) {
-      setError(err?.response?.data?.detail || "Failed to load dataset records.");
+      setError(err?.response?.data?.detail || "Unable to load dataset records.");
     }
   }
 
@@ -74,7 +74,7 @@ export default function AdminDataPage() {
         `Preview ready: ${data.record_count} rows, ${data.rejected_rows} rejected, ${data.duplicate_rows} duplicates.`
       );
     } catch (err) {
-      setError(err?.response?.data?.detail || "Preview failed.");
+      setError(err?.response?.data?.detail || "Unable to preview the file. Check the format and try again.");
       setPreview(null);
     } finally {
       setLoading(false);
@@ -105,7 +105,7 @@ export default function AdminDataPage() {
       setMetadata(INITIAL_METADATA);
       await loadData();
     } catch (err) {
-      setError(err?.response?.data?.detail || "Dataset import failed.");
+      setError(err?.response?.data?.detail || "Unable to import the dataset. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -121,7 +121,7 @@ export default function AdminDataPage() {
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(err?.response?.data?.detail || "Metadata export failed.");
+      setError(err?.response?.data?.detail || "Unable to export dataset metadata. Please try again.");
     }
   }
 
@@ -129,9 +129,9 @@ export default function AdminDataPage() {
     try {
       await deactivateAdminDataset(datasetId);
       await loadData();
-      setMessage("Dataset deactivated without deleting historical records.");
+      setMessage("Dataset deactivated. Historical records were preserved.");
     } catch (err) {
-      setError(err?.response?.data?.detail || "Dataset deactivation failed.");
+      setError(err?.response?.data?.detail || "Unable to deactivate the dataset. Please try again.");
     }
   }
 
@@ -163,10 +163,10 @@ export default function AdminDataPage() {
       )}
 
       <div className="glass-card p-5 mb-5">
-        <h2 className="section-heading mb-4">Preview and Import</h2>
+        <h2 className="section-heading mb-4">Preview and import</h2>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div className="form-group">
-            <label className="form-label">Dataset Name</label>
+            <label className="form-label">Dataset name</label>
             <input
               className="form-field"
               value={metadata.dataset_name}
@@ -174,7 +174,7 @@ export default function AdminDataPage() {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Source Organization</label>
+            <label className="form-label">Source organization</label>
             <input
               className="form-field"
               value={metadata.source_organization}
@@ -190,7 +190,7 @@ export default function AdminDataPage() {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Reference Year</label>
+            <label className="form-label">Reference year</label>
             <input
               type="number"
               className="form-field"
@@ -199,21 +199,21 @@ export default function AdminDataPage() {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Dataset Type</label>
+            <label className="form-label">Dataset type</label>
             <select
               className="form-field"
               value={metadata.dataset_type}
               onChange={(event) => updateMetadata("dataset_type", event.target.value)}
             >
               <option value="census">Census</option>
-              <option value="agriculture">Agricultural Statistics</option>
+              <option value="agriculture">Agriculture statistics</option>
               <option value="soil">Regional Soil</option>
               <option value="crop">Crop Statistics</option>
               <option value="location">Location</option>
             </select>
           </div>
           <div className="form-group">
-            <label className="form-label">Geographic Level</label>
+            <label className="form-label">Geographic level</label>
             <select
               className="form-field"
               value={metadata.geographic_level}
@@ -226,7 +226,7 @@ export default function AdminDataPage() {
             </select>
           </div>
           <div className="form-group">
-            <label className="form-label">Dataset Version</label>
+            <label className="form-label">Dataset version</label>
             <input
               className="form-field"
               value={metadata.dataset_version}
@@ -234,7 +234,7 @@ export default function AdminDataPage() {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">License / Usage Terms</label>
+            <label className="form-label">License and usage terms</label>
             <input
               className="form-field"
               value={metadata.license_information}
@@ -307,9 +307,9 @@ export default function AdminDataPage() {
       </div>
 
       <div className="glass-card p-5 mb-5">
-        <h2 className="section-heading mb-4">Dataset Registry</h2>
+        <h2 className="section-heading mb-4">Dataset registry</h2>
         {datasets.length === 0 ? (
-          <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No datasets registered.</p>
+          <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No datasets have been registered.</p>
         ) : (
           <div className="space-y-3">
             {datasets.map((dataset) => (
@@ -342,9 +342,9 @@ export default function AdminDataPage() {
       </div>
 
       <div className="glass-card p-5">
-        <h2 className="section-heading mb-4">Import History</h2>
+        <h2 className="section-heading mb-4">Import history</h2>
         {history.length === 0 ? (
-          <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No import attempts recorded.</p>
+          <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>No import attempts have been recorded.</p>
         ) : (
           <div className="space-y-2">
             {history.map((item) => (

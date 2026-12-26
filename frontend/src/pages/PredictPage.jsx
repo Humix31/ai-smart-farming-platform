@@ -163,7 +163,7 @@ export default function PredictPage() {
 
       {/* Crop Cards for visual selection */}
       <div>
-        <p className="form-label mb-2">Quick Select Crop</p>
+        <p className="form-label mb-2">Quick Crop Selection</p>
         <div className="grid grid-cols-5 gap-2">
           {CROPS.map((c) => (
             <button
@@ -184,7 +184,7 @@ export default function PredictPage() {
         <div className="step-icon-wrap"><FiDroplet size={20} /></div>
         <div>
           <h3 className="step-title">Soil &amp; Land Details</h3>
-          <p className="step-subtitle">Enter soil conditions if known. These improve prediction accuracy.</p>
+          <p className="step-subtitle">Enter known soil conditions to improve the prediction.</p>
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -256,8 +256,8 @@ export default function PredictPage() {
       <div className="step-header">
         <div className="step-icon-wrap"><FiList size={20} /></div>
         <div>
-          <h3 className="step-title">Review Details</h3>
-          <p className="step-subtitle">Confirm all details before submitting prediction.</p>
+          <h3 className="step-title">Review Farm Details</h3>
+          <p className="step-subtitle">Review the details before generating your prediction.</p>
         </div>
       </div>
       <div className="glass-card p-5 space-y-3 text-sm">
@@ -293,14 +293,14 @@ export default function PredictPage() {
           <div className="step-header mb-5">
             <div className="step-icon-wrap bg-emerald-500/30"><FiZap size={20} /></div>
             <div>
-              <h3 className="step-title">Prediction Complete!</h3>
+              <h3 className="step-title">Prediction Generated</h3>
               <p className="step-subtitle">{t("districtLevelNote")}</p>
             </div>
           </div>
           <div className="glass-card p-6 text-center mb-5">
             <p className="text-xs uppercase font-bold tracking-widest text-emerald-400/70 mb-2">{t("predictedYield")}</p>
             <p className="text-6xl font-black text-emerald-300">{result.predicted_yield}</p>
-            <p className="text-white/40 mt-1 text-sm">tons / hectare</p>
+            <p className="text-white/40 mt-1 text-sm">tons per hectare</p>
             <p className="text-xs text-white/30 mt-2">
               {result.location?.district} · {result.model_status}
             </p>
@@ -323,7 +323,7 @@ export default function PredictPage() {
             onClick={() => { setStep(0); setResult(null); }}
             className="btn-glass mt-4 w-full"
           >
-            Make Another Prediction
+            Generate Another Prediction
           </button>
         </motion.div>
       ) : (
@@ -336,7 +336,7 @@ export default function PredictPage() {
     <div className="page-container max-w-3xl">
       <div className="mb-6">
         <h1 className="text-2xl font-black text-white">{t("predictYield")}</h1>
-        <p className="text-white/50 text-sm mt-0.5">Step-by-step AI crop yield prediction</p>
+        <p className="text-white/50 text-sm mt-0.5">Generate an AI-assisted crop yield prediction.</p>
       </div>
 
       <PredictionStepper

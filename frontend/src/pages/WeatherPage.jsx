@@ -58,7 +58,7 @@ export default function WeatherPage() {
         <div>
           <h1 className="text-2xl font-black" style={{ color: "var(--c-text)" }}>{t("weather")}</h1>
           <p className="text-sm mt-0.5" style={{ color: "var(--c-text-muted)" }}>
-            District-level live weather data
+            Live weather information for your selected location
           </p>
         </div>
         <button
@@ -67,7 +67,7 @@ export default function WeatherPage() {
           className="btn-glass flex items-center gap-2"
         >
           <FiRefreshCw size={14} className={loading ? "animate-spin" : ""} />
-          Refresh
+          Refresh weather
         </button>
       </div>
 
@@ -75,8 +75,8 @@ export default function WeatherPage() {
       <div className="glass-card p-4 mb-5">
         <LocationSelector value={location} onChange={setLocation} />
         <p className="form-hint mt-3">
-          Weather coordinates based on selected location (Village, Taluk, District).
-          {weather?.source === "demo" && " (Demo data — configure OpenWeatherMap API key for live data)"}
+          Weather is based on your selected district, taluk and village.
+          {weather?.source === "demo" && " Sample weather data is shown because live weather is unavailable."}
         </p>
       </div>
 
@@ -115,7 +115,7 @@ export default function WeatherPage() {
       {/* Farming Advisory */}
       {weather && (
         <div className="mt-5">
-          <h2 className="section-heading mb-3">Farming Advisory</h2>
+          <h2 className="section-heading mb-3">Farm Advisory</h2>
           <div className="glass-card p-5 space-y-3">
             <div className={`advisory-card ${Number(weather.rainfall) > 20 ? "advisory-warn" : "advisory-good"}`}>
               <span className="text-xl">{Number(weather.rainfall) > 20 ? "⚠️" : "☀️"}</span>
@@ -131,13 +131,13 @@ export default function WeatherPage() {
             {Number(weather.temperature) > 38 && (
               <div className="advisory-card advisory-warn">
                 <span className="text-xl">🌡️</span>
-                <p className="font-bold text-sm text-amber-200">High Temperature Alert: Consider irrigation to reduce heat stress.</p>
+                <p className="font-bold text-sm text-amber-200">High temperature: consider irrigation to reduce heat stress.</p>
               </div>
             )}
             {Number(weather.humidity) > 80 && (
               <div className="advisory-card advisory-info">
                 <span className="text-xl">💧</span>
-                <p className="font-bold text-sm text-sky-200">High Humidity: Monitor for fungal disease on crops.</p>
+                <p className="font-bold text-sm text-sky-200">High humidity: monitor crops for fungal disease.</p>
               </div>
             )}
           </div>

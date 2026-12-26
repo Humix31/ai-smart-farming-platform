@@ -19,7 +19,7 @@ export default function HistoryPage() {
     getPredictionHistory()
       .then((d) => { setHistory(d || []); setLoading(false); })
       .catch((err) => {
-        setError(err?.response?.data?.detail || "Failed to load history.");
+        setError(err?.response?.data?.detail || "Unable to load prediction history.");
         setLoading(false);
       });
   }, []);
@@ -36,7 +36,7 @@ export default function HistoryPage() {
     <div className="page-container">
       <div className="mb-6">
         <h1 className="text-2xl font-black" style={{ color: "var(--c-text)" }}>{t("cropYieldTrends")}</h1>
-        <p className="text-sm mt-0.5" style={{ color: "var(--c-text-muted)" }}>Your last 25 crop yield predictions</p>
+        <p className="text-sm mt-0.5" style={{ color: "var(--c-text-muted)" }}>Your latest 25 crop yield predictions</p>
       </div>
 
       {/* Search */}
@@ -45,7 +45,7 @@ export default function HistoryPage() {
         <input
           className="bg-transparent text-sm flex-1 outline-none"
           style={{ color: "var(--c-text)", caretColor: "var(--c-emerald)" }}
-          placeholder="Search by crop, district, season…"
+          placeholder="Search by crop, district or season"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -62,8 +62,8 @@ export default function HistoryPage() {
       {!loading && filtered.length === 0 && (
         <div className="glass-card p-10 text-center">
           <FiTrendingUp size={40} className="mx-auto mb-3 text-white/20" />
-          <p className="text-white/40 font-semibold">No prediction history yet.</p>
-          <p className="text-white/30 text-sm mt-1">Make your first prediction to see it here.</p>
+          <p className="text-white/40 font-semibold">No crop prediction history yet.</p>
+          <p className="text-white/30 text-sm mt-1">Generate your first crop prediction to see it here.</p>
         </div>
       )}
 
@@ -96,7 +96,7 @@ export default function HistoryPage() {
               </div>
               <div className="text-right">
                 <p className="text-2xl font-black text-emerald-300">{row.prediction}</p>
-                <p className="text-xs text-white/30">tons/hectare</p>
+                <p className="text-xs text-white/30">tons per hectare</p>
               </div>
             </div>
           </motion.div>
@@ -105,7 +105,7 @@ export default function HistoryPage() {
 
       {history.length > 0 && (
         <p className="text-xs text-white/30 text-center mt-4">
-          Showing {filtered.length} of {history.length} predictions
+          Showing {filtered.length} of {history.length} crop predictions
         </p>
       )}
     </div>

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import secrets
 from datetime import datetime, timezone
 
@@ -8,6 +7,8 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
+from app.core.device_auth import device_for_key, hash_device_key
+from app.core.rate_limit import check_rate_limit
 from app.db.session import get_db
 from app.models.tables import DeviceCommand, IoTDevice, IrrigationEvent, User
 from app.schemas.dto import (
@@ -15,27 +16,11 @@ from app.schemas.dto import (
     IoTDeviceOut,
     IoTDeviceRegister,
     IoTDeviceRegisterResponse,
+    IoTDeviceUpdate,
     PumpControlRequest,
 )
 
 router = APIRouter(prefix="/iot", tags=["iot"])
-
-
-def _hash_key(api_key: str) -> str:
-    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()
-
-
-def _device_for_key(
-    db: Session,
-    device_id: str,
-    x_device_key: str | None,
-) -> IoTDevice:
-    if not x_device_key:
-        raise HTTPException(status_code=401, detail="Device API key is required.")
-    device = db.query(IoTDevice).filter(IoTDevice.device_id == device_id).first()
-    if not device or device.api_key_hash != _hash_key(x_device_key):
-        raise HTTPException(status_code=401, detail="Invalid device API key.")
-    return device
 
 
 @router.post("/devices/register", response_model=IoTDeviceRegisterResponse)
@@ -61,7 +46,7 @@ def register_device(
     device = IoTDevice(
         owner_user_id=current_user.id,
         device_id=payload.device_id.strip(),
-        api_key_hash=_hash_key(api_key),
+        api_key_hash=hash_device_key(api_key),
         name=payload.name,
         auto_irrigation=payload.auto_irrigation,
         pump_on_below=payload.pump_on_below,
@@ -92,12 +77,48 @@ def list_devices(
     return rows
 
 
+@router.patch("/devices/{device_id}", response_model=IoTDeviceOut)
+def update_device(
+    device_id: str,
+    payload: IoTDeviceUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    device = (
+        db.query(IoTDevice)
+        .filter(
+            IoTDevice.owner_user_id == current_user.id,
+            IoTDevice.device_id == device_id.strip(),
+        )
+        .first()
+    )
+    if not device:
+        raise HTTPException(status_code=404, detail="Owned device not found.")
+
+    updates = payload.model_dump(exclude_unset=True)
+    pump_on = updates.get("pump_on_below", device.pump_on_below)
+    pump_off = updates.get("pump_off_above", device.pump_off_above)
+    if pump_on >= pump_off:
+        raise HTTPException(
+            status_code=422,
+            detail="Pump ON threshold must be lower than the OFF threshold.",
+        )
+
+    for field, value in updates.items():
+        setattr(device, field, value)
+    db.add(device)
+    db.commit()
+    db.refresh(device)
+    return device
+
+
 @router.post("/pump-control", response_model=DeviceCommandOut)
 def pump_control(
     payload: PumpControlRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
+    check_rate_limit(f"pump:{current_user.id}", limit=20, window_seconds=60)
     device = (
         db.query(IoTDevice)
         .filter(
@@ -123,12 +144,39 @@ def pump_control(
         device_id=device.device_id,
         command=payload.command,
         duration_seconds=duration,
-        reason=payload.reason,
+        reason=(
+            f"Manual pump control: {payload.reason}"
+            if payload.reason
+            else "Manual pump control"
+        ),
         status="pending",
     )
     db.add(command)
     db.commit()
     db.refresh(command)
+    return command
+
+
+@router.get("/commands/status/{command_id}", response_model=DeviceCommandOut)
+def command_status(
+    command_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    command = db.query(DeviceCommand).filter(DeviceCommand.id == command_id).first()
+    if not command:
+        raise HTTPException(status_code=404, detail="Command not found.")
+
+    owned = (
+        db.query(IoTDevice)
+        .filter(
+            IoTDevice.owner_user_id == current_user.id,
+            IoTDevice.device_id == command.device_id,
+        )
+        .first()
+    )
+    if not owned:
+        raise HTTPException(status_code=404, detail="Command not found.")
     return command
 
 
@@ -138,7 +186,7 @@ def pending_command(
     x_device_key: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    device = _device_for_key(db, device_id, x_device_key)
+    device = device_for_key(db, device_id, x_device_key)
     command = (
         db.query(DeviceCommand)
         .filter(
@@ -167,7 +215,7 @@ def acknowledge_command(
     x_device_key: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    device = _device_for_key(db, device_id, x_device_key)
+    device = device_for_key(db, device_id, x_device_key)
     command = (
         db.query(DeviceCommand)
         .filter(

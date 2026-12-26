@@ -39,7 +39,7 @@ export default function DiseasePage() {
 
   async function submit() {
     if (!file) {
-      setError("Select or capture a crop leaf image.");
+      setError("Select or take a crop leaf image.");
       return;
     }
     setLoading(true);
@@ -49,7 +49,7 @@ export default function DiseasePage() {
       setResult(data);
       setHistory((current) => [data, ...current]);
     } catch (err) {
-      setError(err?.response?.data?.detail || "Disease inference failed.");
+      setError(err?.response?.data?.detail || "Unable to analyze the leaf image. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -62,7 +62,7 @@ export default function DiseasePage() {
           Crop Disease Detection
         </h1>
         <p className="text-sm mt-1" style={{ color: "var(--c-text-muted)" }}>
-          Upload or capture a leaf image. Results require field verification.
+          Upload or take a leaf image. Results require field verification.
         </p>
       </div>
 
@@ -81,7 +81,7 @@ export default function DiseasePage() {
 
       <div className="grid lg:grid-cols-2 gap-5 mb-5">
         <div className="glass-card p-5">
-          <h2 className="section-heading mb-4">Image and Crop</h2>
+          <h2 className="section-heading mb-4">Crop Image</h2>
           <div className="form-group mb-4">
             <label className="form-label">Crop</label>
             <select
@@ -96,7 +96,7 @@ export default function DiseasePage() {
           </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="btn-glass flex items-center justify-center gap-2 cursor-pointer">
-              <FiUpload size={15} /> Upload Image
+              <FiUpload size={15} /> Upload image
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -105,7 +105,7 @@ export default function DiseasePage() {
               />
             </label>
             <label className="btn-glass flex items-center justify-center gap-2 cursor-pointer">
-              <FiCamera size={15} /> Use Camera
+              <FiCamera size={15} /> Take photo
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -127,15 +127,15 @@ export default function DiseasePage() {
             disabled={loading || !file}
             className="btn-emerald w-full mt-4 disabled:opacity-40"
           >
-            {loading ? "Analyzing…" : "Analyze Leaf"}
+            {loading ? "Analyzing image..." : "Analyze Crop Leaf"}
           </button>
         </div>
 
         <div className="glass-card p-5">
-          <h2 className="section-heading mb-4">Prediction Result</h2>
+          <h2 className="section-heading mb-4">Analysis Result</h2>
           {!result ? (
             <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>
-              No prediction yet. A real configured ONNX model is required.
+              No analysis has been generated yet.
             </p>
           ) : (
             <div className="space-y-3">
@@ -144,9 +144,9 @@ export default function DiseasePage() {
                 <p className="text-xl font-black">{result.disease_name}</p>
               </div>
               <p className="text-sm">
-                Confidence: {(result.confidence * 100).toFixed(1)}%
+                Confidence level: {(result.confidence * 100).toFixed(1)}%
               </p>
-              <p className="text-sm">Status: {result.status}</p>
+              <p className="text-sm">Analysis status: {result.status}</p>
               {[
                 ["Symptoms", result.symptoms],
                 ["Causes", result.causes],
@@ -172,11 +172,11 @@ export default function DiseasePage() {
 
       <div className="glass-card p-5">
         <h2 className="section-heading mb-4 flex items-center gap-2">
-          <FiClock size={16} /> Detection History
+          <FiClock size={16} /> Analysis History
         </h2>
         {history.length === 0 ? (
           <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>
-            No detections recorded.
+            No analyses have been recorded.
           </p>
         ) : (
           <div className="space-y-2">

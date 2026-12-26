@@ -6,7 +6,7 @@ const NAV_LINKS = [
   { to: "/about", label: "About" },
   { to: "/services", label: "Services" },
   { to: "/features", label: "AI Features" },
-  { to: "/smart-agriculture", label: "Smart Farming" },
+  { to: "/smart-agriculture", label: "Smart Agriculture" },
   { to: "/contact", label: "Contact" },
 ];
 
@@ -22,9 +22,9 @@ export default function PublicLayout() {
   return (
     <div className="public-site">
       <header className="public-header">
-        <Link to="/" className="public-brand" aria-label="Smart Farm AI home">
+        <Link to="/" className="public-brand" aria-label="Your Farm AI home">
           <span><FiFeather /></span>
-          <b>Smart Farm <em>AI</em></b>
+          <b>Your Farm <em>AI</em></b>
         </Link>
         <nav className={`public-nav ${open ? "is-open" : ""}`} aria-label="Main navigation">
           {NAV_LINKS.map((item) => (
@@ -42,29 +42,29 @@ export default function PublicLayout() {
       <footer className="public-footer">
         <div className="footer-main">
           <div>
-            <Link to="/" className="public-brand footer-brand"><span><FiFeather /></span><b>Smart Farm <em>AI</em></b></Link>
+            <Link to="/" className="public-brand footer-brand"><span><FiFeather /></span><b>Your Farm <em>AI</em></b></Link>
             <p>AI-powered crop intelligence, environmental monitoring and practical farm decisions for modern agriculture.</p>
           </div>
           <div>
             <h3>Explore</h3>
-            <Link to="/about">About us</Link>
+            <Link to="/about">About Us</Link>
             <Link to="/services">Services</Link>
-            <Link to="/features">AI features</Link>
+            <Link to="/features">AI Features</Link>
           </div>
           <div>
             <h3>Farm tools</h3>
-            <Link to="/login">Farmer dashboard</Link>
-            <Link to="/crop-disease">Disease detection</Link>
-            <Link to="/irrigation">Irrigation monitoring</Link>
+            <Link to="/login">Farmer Dashboard</Link>
+            <Link to="/crop-disease">Crop Disease Detection</Link>
+            <Link to="/irrigation">Irrigation Monitoring</Link>
           </div>
           <div>
             <h3>Start today</h3>
-            <p>Build a smarter, more resilient farm with Smart Farm AI.</p>
-            <Link to="/register" className="footer-cta">Create account <FiArrowUpRight /></Link>
+            <p>Build a smarter, more resilient farm with Your Farm AI.</p>
+            <Link to="/register" className="footer-cta">Create Account <FiArrowUpRight /></Link>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Smart Farm AI</span>
+          <span>© {new Date().getFullYear()} Your Farm AI</span>
           <span>Growing intelligence. Naturally.</span>
         </div>
       </footer>

@@ -11,7 +11,7 @@ export default function FarmAuthShell({ eyebrow, title, children }) {
         <div className="farm-auth-shade" />
         <Link to="/" className="farm-auth-brand">
           <span><FiFeather /></span>
-          <b>SMART FARM <em>AI</em></b>
+          <b>YOUR FARM <em>AI</em></b>
         </Link>
         <motion.div
           initial={{ opacity: 0, y: 24 }}
@@ -19,7 +19,7 @@ export default function FarmAuthShell({ eyebrow, title, children }) {
           transition={{ duration: .65 }}
           className="farm-auth-story"
         >
-          <p>Growing intelligence. Naturally.</p>
+          <p>Growing intelligence, naturally.</p>
           <h1>Smart decisions<br />for <em>living fields.</em></h1>
           <div>
             <span><FiWifi /> Live farm signals</span>
@@ -29,7 +29,7 @@ export default function FarmAuthShell({ eyebrow, title, children }) {
       </section>
 
       <section className="farm-auth-form-side">
-        <Link to="/" className="farm-auth-back"><FiArrowLeft /> Back to website</Link>
+        <Link to="/" className="farm-auth-back"><FiArrowLeft /> Back to Home</Link>
         <motion.div
           initial={{ opacity: 0, x: 18 }}
           animate={{ opacity: 1, x: 0 }}

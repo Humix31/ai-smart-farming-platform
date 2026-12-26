@@ -31,10 +31,10 @@ export default function PasswordResetPage({ mode = "request" }) {
         }
       } else {
         await confirmPasswordReset({ token, password });
-        setMessage("Password updated successfully. You can now sign in.");
+        setMessage("Your password has been updated successfully. You can now sign in.");
       }
     } catch (err) {
-      setError(err?.response?.data?.detail || "Password reset could not be completed.");
+      setError(err?.response?.data?.detail || "Unable to reset your password. Check the token and try again.");
     } finally {
       setLoading(false);
     }
@@ -47,7 +47,7 @@ export default function PasswordResetPage({ mode = "request" }) {
     >
       <p className="farm-auth-intro">
         {mode === "request"
-          ? "Enter your account email. We will generate a secure recovery token."
+          ? "Enter your account email to request a password reset."
           : "Enter your reset token and choose a strong new password."}
       </p>
       {message && <div className="farm-form-success"><FiCheckCircle /> {message}</div>}
@@ -61,10 +61,10 @@ export default function PasswordResetPage({ mode = "request" }) {
             <label><span>New password</span><div><FiKey /><input type="password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimum 8 characters" /></div></label>
           </>
         )}
-        <button disabled={loading}>{loading ? "Please wait…" : mode === "request" ? "Send recovery request" : "Update password"} <FiArrowRight /></button>
+        <button disabled={loading}>{loading ? "Please wait..." : mode === "request" ? "Request password reset" : "Update password"} <FiArrowRight /></button>
       </form>
       {mode === "request" && token && (
-        <Link className="farm-auth-link" to={`/reset-password?token=${encodeURIComponent(token)}`}>Continue with development reset token</Link>
+        <Link className="farm-auth-link" to={`/reset-password?token=${encodeURIComponent(token)}`}>Continue with reset token</Link>
       )}
       <Link className="farm-auth-link" to="/login">Return to login</Link>
     </FarmAuthShell>

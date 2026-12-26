@@ -56,7 +56,7 @@ export default function IoTSensorWidget({ sensor, loading, compact = false }) {
           No sensor readings received yet. Make sure your ESP32 is powered and connected to the same network.
         </p>
         <div className="mt-4 rounded-xl p-3 text-left text-xs" style={{ background: "var(--c-surface)", border: "1px solid var(--c-border)" }}>
-          <p className="font-bold mb-1" style={{ color: "var(--c-text-muted)" }}>Quick Test (curl / Postman):</p>
+          <p className="font-bold mb-1" style={{ color: "var(--c-text-muted)" }}>Sensor connection endpoint:</p>
           <code className="block text-emerald-400 font-mono break-all">
             POST http://localhost:8000/api/sensors
           </code>
@@ -199,7 +199,7 @@ export default function IoTSensorWidget({ sensor, loading, compact = false }) {
           Last received: {lastUpdated}
         </div>
         {isStale && (
-          <span className="text-rose-400">ESP32 is offline now</span>
+          <span className="text-rose-400">ESP32 is not currently connected</span>
         )}
       </div>
     </motion.div>

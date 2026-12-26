@@ -49,8 +49,8 @@ export default function WeatherWidget({ weather, loading, message, onRefresh, co
     return (
       <div className="glass-card p-5 text-center">
         <FiAlertCircle size={32} className="mx-auto mb-2 text-rose-400" />
-        <p className="text-sm font-semibold" style={{ color: "var(--c-text)" }}>Weather data unavailable</p>
-        <p className="text-xs mt-1" style={{ color: "var(--c-text-muted)" }}>{message || "Could not fetch weather data."}</p>
+        <p className="text-sm font-semibold" style={{ color: "var(--c-text)" }}>Weather data is unavailable</p>
+        <p className="text-xs mt-1" style={{ color: "var(--c-text-muted)" }}>{message || "Unable to retrieve weather data."}</p>
         {onRefresh && (
           <button onClick={onRefresh} className="btn-glass mt-3 text-xs">
             <FiRefreshCw size={13} /> Try again
@@ -86,7 +86,7 @@ export default function WeatherWidget({ weather, loading, message, onRefresh, co
           <div className="flex items-center gap-1.5 mb-0.5">
             <p className="text-xs font-bold uppercase tracking-widest text-emerald-400/80">{t("weather")}</p>
             {isDemo && (
-              <span className="text-[10px] bg-amber-400/20 text-amber-300 rounded-full px-2 py-0.5">Demo</span>
+              <span className="text-[10px] bg-amber-400/20 text-amber-300 rounded-full px-2 py-0.5">Sample</span>
             )}
           </div>
           <p className="text-lg font-extrabold truncate" style={{ color: "var(--c-text)" }}>{weatherCondition}</p>
@@ -123,8 +123,8 @@ export default function WeatherWidget({ weather, loading, message, onRefresh, co
         <WeatherStat icon={FiWind} label={t("wind")} value={`${weather.wind} km/h`} tone="wind" />
         <WeatherStat
           icon={isHeavyRain ? FiAlertTriangle : FiSun}
-          label="Condition"
-          value={isHeavyRain ? "Heavy Rain" : "Normal"}
+          label="Rain risk"
+          value={isHeavyRain ? "Heavy rain" : "Normal"}
           tone={isHeavyRain ? "heat" : "leaf"}
         />
       </div>

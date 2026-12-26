@@ -333,6 +333,14 @@ class IoTDeviceRegisterResponse(BaseModel):
     warning: str
 
 
+class IoTDeviceUpdate(BaseModel):
+    name: str | None = Field(default=None, max_length=120)
+    auto_irrigation: bool | None = None
+    pump_on_below: float | None = Field(default=None, ge=0, le=100)
+    pump_off_above: float | None = Field(default=None, ge=0, le=100)
+    max_runtime_seconds: int | None = Field(default=None, ge=1, le=3600)
+
+
 class PumpControlRequest(BaseModel):
     device_id: str = Field(min_length=2, max_length=50)
     command: Literal["ON", "OFF", "STOP"]

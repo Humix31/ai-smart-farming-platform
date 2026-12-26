@@ -47,10 +47,10 @@ export default function ProfilePage() {
     try {
       const updated = await updateCurrentUser(profileForm);
       updateSession(updated);
-      setProfileMessage("Profile updated.");
+      setProfileMessage("Your profile has been updated.");
       setEditing(false);
     } catch (err) {
-      setProfileMessage(err?.response?.data?.detail || "Profile update failed.");
+      setProfileMessage(err?.response?.data?.detail || "Unable to update your profile. Please try again.");
     }
   }
 
@@ -106,7 +106,7 @@ export default function ProfilePage() {
 
       {editing && (
         <form onSubmit={saveProfile} className="glass-card p-5 mb-5 farm-profile-edit">
-          <h2 className="section-heading mb-4">Farm Profile</h2>
+          <h2 className="section-heading mb-4">Farm Details</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             <label className="form-group"><span className="form-label">Name</span><input className="form-field" value={profileForm.name} onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })} /></label>
             <label className="form-group"><span className="form-label">Phone</span><input className="form-field" value={profileForm.phone} onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })} /></label>
@@ -114,7 +114,7 @@ export default function ProfilePage() {
             <label className="form-group"><span className="form-label">Taluk</span><input className="form-field" value={profileForm.taluk} onChange={(e) => setProfileForm({ ...profileForm, taluk: e.target.value })} /></label>
             <label className="form-group sm:col-span-2"><span className="form-label">Village</span><input className="form-field" value={profileForm.village} onChange={(e) => setProfileForm({ ...profileForm, village: e.target.value })} /></label>
           </div>
-          <button className="btn-emerald mt-4" type="submit">Save profile</button>
+          <button className="btn-emerald mt-4" type="submit">Save changes</button>
           {profileMessage && <p className="text-xs mt-3" style={{ color: "var(--c-emerald)" }}>{profileMessage}</p>}
         </form>
       )}

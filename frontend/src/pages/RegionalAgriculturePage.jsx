@@ -29,7 +29,7 @@ export default function RegionalAgriculturePage() {
       setDistricts(data.districts || []);
       setDistrict((current) => current || data.districts?.[0] || "");
     } catch (err) {
-      setError(err?.response?.data?.detail || "Failed to load districts.");
+      setError(err?.response?.data?.detail || "Unable to load districts.");
     }
   }
 
@@ -47,7 +47,7 @@ export default function RegionalAgriculturePage() {
       setCrops(cropData.items || []);
       setSoil(soilData.items || []);
     } catch (err) {
-      setError(err?.response?.data?.detail || "Failed to load regional data.");
+      setError(err?.response?.data?.detail || "Unable to load regional data.");
       setSummary(null);
       setCrops([]);
       setSoil([]);
@@ -77,7 +77,7 @@ export default function RegionalAgriculturePage() {
             Regional Agriculture
           </h1>
           <p className="text-sm mt-1" style={{ color: "var(--c-text-muted)" }}>
-            Official imported records only. Missing data is shown as unavailable.
+            This page displays official imported records. Missing data is marked as unavailable.
           </p>
         </div>
         <button
@@ -110,7 +110,7 @@ export default function RegionalAgriculturePage() {
         </select>
         {districts.length === 0 && (
           <p className="form-hint mt-2">
-            No official regional records are currently imported.
+            No official regional records have been imported yet.
           </p>
         )}
       </div>
@@ -131,7 +131,7 @@ export default function RegionalAgriculturePage() {
             </div>
             <div className="glass-card p-5">
               <FiBookOpen className="text-sky-400 mb-2" size={20} />
-              <p className="text-xs" style={{ color: "var(--c-text-muted)" }}>Census Records</p>
+              <p className="text-xs" style={{ color: "var(--c-text-muted)" }}>Census records</p>
               <p className="text-xl font-black" style={{ color: "var(--c-text)" }}>
                 {summary.census.record_count}
               </p>
@@ -141,7 +141,7 @@ export default function RegionalAgriculturePage() {
             </div>
             <div className="glass-card p-5">
               <FiTrendingUp className="text-violet-400 mb-2" size={20} />
-              <p className="text-xs" style={{ color: "var(--c-text-muted)" }}>Crop Records</p>
+              <p className="text-xs" style={{ color: "var(--c-text-muted)" }}>Crop records</p>
               <p className="text-xl font-black" style={{ color: "var(--c-text)" }}>
                 {crops.length}
               </p>
@@ -164,7 +164,7 @@ export default function RegionalAgriculturePage() {
                   <p className="text-lg font-bold">{summary.census.households.toLocaleString()}</p>
                 </div>
                 <div>
-                  <p className="text-xs" style={{ color: "var(--c-text-faint)" }}>Reference Years</p>
+                  <p className="text-xs" style={{ color: "var(--c-text-faint)" }}>Reference years</p>
                   <p className="text-lg font-bold">{summary.census.reference_years.join(", ")}</p>
                 </div>
               </div>
@@ -176,7 +176,7 @@ export default function RegionalAgriculturePage() {
           </div>
 
           <div className="glass-card p-5 mb-5">
-            <h2 className="section-heading mb-3">Crop Statistics</h2>
+            <h2 className="section-heading mb-3">Crop statistics</h2>
             {crops.length === 0 ? (
               <p className="text-sm" style={{ color: "var(--c-text-muted)" }}>
                 No official crop records are available.

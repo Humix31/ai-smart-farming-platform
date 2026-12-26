@@ -71,7 +71,7 @@ export function AuthProvider({ children }) {
     try {
       await registerUser(payload);
       clearAuth();
-      setAuthSuccess("Registration successful. Please login.");
+      setAuthSuccess("Your account has been created successfully. Please sign in.");
       return { ok: true };
     } catch (err) {
       const status = err?.response?.status;
@@ -79,20 +79,20 @@ export function AuthProvider({ children }) {
       const detailLower = typeof detail === "string" ? detail.toLowerCase() : "";
 
       if (!err?.response) {
-        setAuthError("Backend server is not running.");
+        setAuthError("Unable to connect to the server. Please try again.");
       } else if (
         status === 409 ||
         detailLower.includes("already") ||
         detailLower.includes("email")
       ) {
-        setAuthError("This email is already registered. Please login instead.");
+        setAuthError("An account with this email already exists. Please sign in.");
       } else if (status >= 500) {
-        setAuthError("Server error");
+        setAuthError("The server is unavailable. Please try again.");
       } else {
         setAuthError(
           typeof detail === "string"
             ? detail
-            : "Registration failed. Please try again."
+            : "Unable to create your account. Please try again."
         );
       }
       return { ok: false };
@@ -118,18 +118,18 @@ export function AuthProvider({ children }) {
       const status = err?.response?.status;
       const detail = err?.response?.data?.detail || "";
       if (!err?.response) {
-        setAuthError("Backend server is not running.");
+        setAuthError("Unable to connect to the server. Please try again.");
       } else if (status === 401 || status === 403 || status === 404) {
         setAuthError(
           typeof detail === "string" && detail
             ? detail
-            : "Invalid email or password."
+            : "The email address or password is incorrect."
         );
       } else if (status >= 500) {
-        setAuthError("Server error");
+        setAuthError("The server is unavailable. Please try again.");
       } else {
         setAuthError(
-          typeof detail === "string" ? detail : "Login failed."
+          typeof detail === "string" ? detail : "Unable to sign in. Please try again."
         );
       }
       return { ok: false };
@@ -159,9 +159,9 @@ export function AuthProvider({ children }) {
       const status = err?.response?.status;
       const detail = err?.response?.data?.detail || "";
       if (!err?.response) {
-        setAuthError("Backend server is not running.");
+        setAuthError("Unable to connect to the server. Please try again.");
       } else if (status === 401) {
-        setAuthError("Google login could not be verified.");
+        setAuthError("Unable to verify your Google sign-in.");
       } else if (status === 403) {
         setAuthError(
           typeof detail === "string" && detail
@@ -171,10 +171,10 @@ export function AuthProvider({ children }) {
       } else if (status === 503) {
         setAuthError("Google login is not configured.");
       } else if (status >= 500) {
-        setAuthError("Google login server error.");
+        setAuthError("Unable to complete Google sign-in because of a server error.");
       } else {
         setAuthError(
-          typeof detail === "string" ? detail : "Google login failed."
+          typeof detail === "string" ? detail : "Unable to complete Google sign-in. Please try again."
         );
       }
       return { ok: false };
