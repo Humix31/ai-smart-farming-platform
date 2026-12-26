@@ -40,7 +40,10 @@ def register_device(
         .first()
     )
     if existing:
-        raise HTTPException(status_code=409, detail="Device ID already registered.")
+        raise HTTPException(
+            status_code=409,
+            detail="Device ID is already registered to an account.",
+        )
 
     api_key = secrets.token_urlsafe(32)
     device = IoTDevice(
@@ -93,7 +96,10 @@ def update_device(
         .first()
     )
     if not device:
-        raise HTTPException(status_code=404, detail="Owned device not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Device is not registered to this account.",
+        )
 
     updates = payload.model_dump(exclude_unset=True)
     pump_on = updates.get("pump_on_below", device.pump_on_below)
@@ -128,7 +134,10 @@ def pump_control(
         .first()
     )
     if not device:
-        raise HTTPException(status_code=404, detail="Owned device not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Device is not registered to this account.",
+        )
     if device.status != "registered":
         raise HTTPException(status_code=409, detail="Device is not active.")
 

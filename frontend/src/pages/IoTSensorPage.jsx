@@ -23,7 +23,7 @@ import {
   updateIoTDevice,
 } from "../services/api";
 
-const DEFAULT_DEVICE_ID = "ESP32-FARM-01";
+const DEFAULT_DEVICE_ID = "ESP32_FARM_01";
 
 export default function IoTSensorPage() {
   const { t } = useTranslation();
@@ -42,7 +42,7 @@ export default function IoTSensorPage() {
   const [commandStatus, setCommandStatus] = useState("");
   const [showRegister, setShowRegister] = useState(false);
   const [registerForm, setRegisterForm] = useState({
-    device_id: "",
+    device_id: DEFAULT_DEVICE_ID,
     name: "",
     auto_irrigation: false,
     pump_on_below: 35,
@@ -97,7 +97,9 @@ export default function IoTSensorPage() {
       }
     } catch {
       setDevices([]);
-      setCommandMessage("Unable to load registered devices.");
+      setCommandMessage(
+        "Unable to load registered devices. Sign in again if your session has expired."
+      );
     }
   }
 
@@ -136,7 +138,11 @@ export default function IoTSensorPage() {
       await loadDevices();
       setSelectedDeviceId(result.device.device_id);
     } catch (err) {
-      setCommandMessage(err?.response?.data?.detail || "Unable to register the device.");
+      setCommandMessage(
+        err?.response?.status === 401
+          ? "Your sign-in session is no longer valid. Please sign in again."
+          : err?.response?.data?.detail || "Unable to register the device."
+      );
     }
   }
 
@@ -184,7 +190,11 @@ export default function IoTSensorPage() {
       }
       await loadLatest();
     } catch (err) {
-      setCommandMessage(err?.response?.data?.detail || "Unable to send the pump command.");
+      setCommandMessage(
+        err?.response?.status === 401
+          ? "Your sign-in session is no longer valid. Please sign in again."
+          : err?.response?.data?.detail || "Unable to send the pump command."
+      );
       setCommandStatus("failed");
     } finally {
       setCommandLoading(false);
@@ -340,7 +350,7 @@ export default function IoTSensorPage() {
                   className="form-field"
                   value={registerForm.device_id}
                   onChange={(event) => setRegisterForm({ ...registerForm, device_id: event.target.value })}
-                  placeholder="ESP32-FARM-01"
+                  placeholder="ESP32_FARM_01"
                 />
               </div>
               <div className="form-group">

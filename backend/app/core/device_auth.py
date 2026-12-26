@@ -13,7 +13,10 @@ def hash_device_key(api_key: str) -> str:
 def device_for_id(db: Session, device_id: str) -> IoTDevice:
     device = db.query(IoTDevice).filter(IoTDevice.device_id == device_id).first()
     if not device:
-        raise HTTPException(status_code=404, detail="Device not found.")
+        raise HTTPException(
+            status_code=404,
+            detail="Device ID is not registered.",
+        )
     if device.status != "registered":
         raise HTTPException(status_code=409, detail="Device is not active.")
     return device

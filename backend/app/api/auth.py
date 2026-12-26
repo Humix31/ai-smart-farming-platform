@@ -66,7 +66,10 @@ def get_current_user(
     email = str(claims.get("sub") or "").lower().strip()
     user = db.query(User).filter(User.email == email).first() if email else None
     if not user:
-        raise HTTPException(status_code=401, detail="Account not found. Please register first.")
+        raise HTTPException(
+            status_code=401,
+            detail="Your sign-in session is no longer valid. Please sign in again.",
+        )
     if (user.account_status or "active").lower() != "active":
         raise HTTPException(status_code=403, detail="This account is suspended.")
 

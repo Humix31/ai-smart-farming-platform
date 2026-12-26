@@ -2,6 +2,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useState,
 } from "react";
 import {
@@ -42,6 +43,32 @@ export function AuthProvider({ children }) {
   const [authLoading, setAuthLoading] = useState(false);
   const [authError, setAuthError] = useState("");
   const [authSuccess, setAuthSuccess] = useState("");
+
+  useEffect(() => {
+    if (!session?.token) return;
+    let active = true;
+
+    getCurrentUser()
+      .then((me) => {
+        if (!active) return;
+        setSession((current) =>
+          current ? { ...current, ...me, token: current.token } : current
+        );
+      })
+      .catch((err) => {
+        if (!active) return;
+        if (err?.response?.status === 401) {
+          localStorage.removeItem("smartCropToken");
+          localStorage.removeItem("smartCropUser");
+          localStorage.removeItem("smartCropSession");
+          setSession(null);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function clearAuth() {
     localStorage.removeItem("smartCropToken");
