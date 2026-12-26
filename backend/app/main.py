@@ -291,6 +291,10 @@ from fastapi.responses import FileResponse
 
 FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
+@app.get("/api/health")
+def health():
+    return {"status": "ok", "service": settings.app_name}
+
 if FRONTEND_DIST.exists():
     assets_dir = FRONTEND_DIST / "assets"
 
@@ -379,11 +383,6 @@ def root():
       </body>
     </html>
     """
-
-
-@app.get("/api/health")
-def health():
-    return {"status": "ok", "service": settings.app_name}
 
 
 

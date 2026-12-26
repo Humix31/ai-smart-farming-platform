@@ -18,6 +18,9 @@ import AdminPage from "./pages/AdminPage";
 import AdminDataPage from "./pages/AdminDataPage";
 import RegionalAgriculturePage from "./pages/RegionalAgriculturePage";
 import DiseasePage from "./pages/DiseasePage";
+import PublicLayout from "./components/PublicLayout";
+import HomePage from "./pages/HomePage";
+import PublicInfoPage from "./pages/PublicInfoPage";
 
 export default function App() {
   return (
@@ -25,6 +28,17 @@ export default function App() {
       <BrowserRouter>
         <AuthProvider>
           <Routes>
+            <Route element={<PublicLayout />}>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/about" element={<PublicInfoPage page="about" />} />
+              <Route path="/services" element={<PublicInfoPage page="services" />} />
+              <Route path="/features" element={<PublicInfoPage page="features" />} />
+              <Route path="/contact" element={<PublicInfoPage page="contact" />} />
+              <Route path="/smart-agriculture" element={<PublicInfoPage page="smart-agriculture" />} />
+              <Route path="/crop-disease" element={<PublicInfoPage page="crop-disease" />} />
+              <Route path="/irrigation" element={<PublicInfoPage page="irrigation" />} />
+            </Route>
+
             {/* Public routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -67,7 +81,6 @@ export default function App() {
             </Route>
 
             {/* Default redirect */}
-            <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </AuthProvider>
