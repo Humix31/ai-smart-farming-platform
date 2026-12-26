@@ -10,6 +10,15 @@ def hash_device_key(api_key: str) -> str:
     return hashlib.sha256(api_key.encode("utf-8")).hexdigest()
 
 
+def device_for_id(db: Session, device_id: str) -> IoTDevice:
+    device = db.query(IoTDevice).filter(IoTDevice.device_id == device_id).first()
+    if not device:
+        raise HTTPException(status_code=404, detail="Device not found.")
+    if device.status != "registered":
+        raise HTTPException(status_code=409, detail="Device is not active.")
+    return device
+
+
 def device_for_key(
     db: Session,
     device_id: str,

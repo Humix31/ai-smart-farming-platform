@@ -5,6 +5,7 @@ import {
   FiThermometer, FiDroplet, FiActivity, FiWifi, FiWifiOff,
   FiZap, FiZapOff, FiClock, FiAlertCircle, FiCpu
 } from "react-icons/fi";
+import { API_BASE_URL } from "../services/api";
 
 function SensorCard({ icon: Icon, label, value, status, unit }) {
   const statusColor =
@@ -58,7 +59,7 @@ export default function IoTSensorWidget({ sensor, loading, compact = false }) {
         <div className="mt-4 rounded-xl p-3 text-left text-xs" style={{ background: "var(--c-surface)", border: "1px solid var(--c-border)" }}>
           <p className="font-bold mb-1" style={{ color: "var(--c-text-muted)" }}>Sensor connection endpoint:</p>
           <code className="block text-emerald-400 font-mono break-all">
-            POST http://localhost:8000/api/sensors
+            POST {API_BASE_URL}/sensors
           </code>
         </div>
       </div>
@@ -76,11 +77,12 @@ export default function IoTSensorWidget({ sensor, loading, compact = false }) {
   // starts and network round-trips can add many seconds of delay.
   const STALE_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
   const isStale = ageMs > STALE_THRESHOLD_MS;
-  const esp32Online = !isStale;
+  const esp32Status = String(sensor.esp32_status || "online").toLowerCase();
+  const esp32Online = esp32Status === "online" && !isStale;
   
   const moisture = sensor.soil_moisture ?? 0;
   const moistureStatus = isStale ? "stale" : (moisture < 30 ? "danger" : moisture > 70 ? "warn" : "good");
-  const lastUpdated = sensor.timestamp ? new Date(sensor.timestamp).toLocaleTimeString() : "—";
+  const lastUpdated = sensor.timestamp ? new Date(sensor.timestamp).toLocaleString() : "—";
   
   const getStatus = (val, goodCond, warnCond) => {
     if (isStale) return "stale";
@@ -123,6 +125,8 @@ export default function IoTSensorWidget({ sensor, loading, compact = false }) {
           status={getStatus(sensor.humidity, null, sensor.humidity > 80)} />
         <SensorCard icon={FiActivity} label={t("soilMoisture")} value={`${Math.round(moisture)}`} unit="%"
           status={moistureStatus} />
+        <SensorCard icon={FiActivity} label="Soil raw ADC" value={sensor.soil_raw ?? "—"}
+          unit={sensor.soil_raw != null ? "ADC" : null} status={isStale ? "stale" : "good"} />
         <SensorCard
           icon={pumpOn ? FiZap : FiZapOff}
           label={t("pumpStatus")}

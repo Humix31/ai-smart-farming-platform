@@ -2,7 +2,7 @@ import logging
 import math
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 
@@ -10,7 +10,7 @@ from app.api.auth import get_current_user, security
 from app.core.device_auth import device_for_key
 from app.core.rate_limit import check_rate_limit
 from app.db.session import get_db
-from app.models.tables import DeviceCommand, SensorCalibration, SensorData, User
+from app.models.tables import DeviceCommand, IoTDevice, SensorCalibration, SensorData, User
 from app.schemas.dto import SensorCalibrationIn, SensorCalibrationOut, SensorIn, SensorOut
 
 logger = logging.getLogger(__name__)
@@ -53,10 +53,18 @@ def ingest_sensor(
             user_id = device.owner_user_id
             check_rate_limit(f"sensor:{device.device_id}", limit=12, window_seconds=60)
         elif device_id:
-            linked_user = (
-                db.query(User).filter(User.device_id == device_id).first()
+            linked_device = (
+                db.query(IoTDevice)
+                .filter(IoTDevice.device_id == device_id)
+                .first()
             )
-            user_id = linked_user.id if linked_user else None
+            if linked_device:
+                user_id = linked_device.owner_user_id
+            else:
+                linked_user = (
+                    db.query(User).filter(User.device_id == device_id).first()
+                )
+                user_id = linked_user.id if linked_user else None
 
         pump_status = payload.pump_status.upper().strip()
         # esp32_status is optional — default to "online" if not supplied by firmware
@@ -178,9 +186,12 @@ def ingest_sensor(
 def latest_sensor(
     db: Session = Depends(get_db),
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
+    device_id: str | None = Query(default=None),
 ):
     try:
         query = db.query(SensorData)
+        if device_id:
+            query = query.filter(SensorData.device_id == device_id.strip())
         if credentials:
             current_user = get_current_user(credentials, db)
             query = query.filter(SensorData.user_id == current_user.id)
@@ -194,9 +205,12 @@ def latest_sensor(
 def sensor_history(
     db: Session = Depends(get_db),
     credentials: HTTPAuthorizationCredentials | None = Depends(security),
+    device_id: str | None = Query(default=None),
 ):
     try:
         query = db.query(SensorData)
+        if device_id:
+            query = query.filter(SensorData.device_id == device_id.strip())
         if credentials:
             current_user = get_current_user(credentials, db)
             query = query.filter(SensorData.user_id == current_user.id)

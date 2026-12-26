@@ -8,8 +8,8 @@ import axios from "axios";
  *     and WITHOUT /api.  e.g.  http://localhost:8000
  *     Leave it EMPTY (VITE_API_URL=) for single-server Render deployments where
  *     FastAPI serves both frontend and backend on the same origin.
- *  2. Empty string → "/api"  (same-domain; no CORS needed)
- *  3. Localhost fallback → only when running bare `npm run dev` with no .env.
+ *  2. Localhost fallback → only when running bare `npm run dev` with no .env.
+ *  3. Production fallback → deployed Render backend.
  */
 function resolveApiBaseUrl() {
   const base = import.meta.env.VITE_API_URL;
@@ -24,8 +24,8 @@ function resolveApiBaseUrl() {
     return "http://127.0.0.1:8000/api";
   }
 
-  // Production same-server Render deployment
-  return "/api";
+  // Production Vercel deployment
+  return "https://smart-crop-yield-platform-12.onrender.com/api";
 }
 
 export const API_BASE_URL = resolveApiBaseUrl();
@@ -239,16 +239,20 @@ export async function getWeatherByDistrict(district) {
 }
 
 // Sensors / IoT
-export async function getLatestSensorData() {
-  const { data } = await api.get("/sensors/latest");
+export async function getLatestSensorData(deviceId) {
+  const { data } = await api.get("/sensors/latest", {
+    params: deviceId ? { device_id: deviceId } : undefined,
+  });
   return data;
 }
 
 /** @deprecated Use getLatestSensorData */
 export const getSensorData = getLatestSensorData;
 
-export async function getSensorHistory() {
-  const { data } = await api.get("/sensors/history");
+export async function getSensorHistory(deviceId) {
+  const { data } = await api.get("/sensors/history", {
+    params: deviceId ? { device_id: deviceId } : undefined,
+  });
   return data;
 }
 

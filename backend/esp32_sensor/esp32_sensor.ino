@@ -124,7 +124,6 @@ bool postSensorData() {
   http.begin(client, url);
   http.setTimeout(8000);
   http.addHeader("Content-Type", "application/json");
-  http.addHeader("X-Device-Key", DEVICE_API_KEY);
 
   int code = http.POST(payload);
   Serial.print("[HTTP] Sensor POST response: ");
@@ -149,7 +148,6 @@ bool acknowledgeCommand(long commandId, const char* status) {
 
   http.begin(client, url);
   http.setTimeout(8000);
-  http.addHeader("X-Device-Key", DEVICE_API_KEY);
 
   int code = http.POST("");
   Serial.print("[HTTP] Command ACK response: ");
@@ -195,7 +193,6 @@ void pollPumpCommand() {
 
   http.begin(client, url);
   http.setTimeout(8000);
-  http.addHeader("X-Device-Key", DEVICE_API_KEY);
 
   int code = http.GET();
   Serial.print("[HTTP] Command GET response: ");

@@ -3,11 +3,11 @@ from __future__ import annotations
 import secrets
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.auth import get_current_user
-from app.core.device_auth import device_for_key, hash_device_key
+from app.core.device_auth import device_for_id, hash_device_key
 from app.core.rate_limit import check_rate_limit
 from app.db.session import get_db
 from app.models.tables import DeviceCommand, IoTDevice, IrrigationEvent, User
@@ -183,10 +183,9 @@ def command_status(
 @router.get("/commands/{device_id}", response_model=DeviceCommandOut | None)
 def pending_command(
     device_id: str,
-    x_device_key: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    device = device_for_key(db, device_id, x_device_key)
+    device = device_for_id(db, device_id)
     command = (
         db.query(DeviceCommand)
         .filter(
@@ -212,10 +211,9 @@ def acknowledge_command(
     command_id: int,
     device_id: str,
     status: str,
-    x_device_key: str | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
-    device = device_for_key(db, device_id, x_device_key)
+    device = device_for_id(db, device_id)
     command = (
         db.query(DeviceCommand)
         .filter(

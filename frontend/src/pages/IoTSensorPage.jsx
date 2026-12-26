@@ -39,7 +39,6 @@ export default function IoTSensorPage() {
   const [commandMessage, setCommandMessage] = useState("");
   const [commandStatus, setCommandStatus] = useState("");
   const [showRegister, setShowRegister] = useState(false);
-  const [apiKey, setApiKey] = useState("");
   const [registerForm, setRegisterForm] = useState({
     device_id: "",
     name: "",
@@ -58,9 +57,9 @@ export default function IoTSensorPage() {
     return () => clearInterval(timer);
   }, []);
 
-  async function loadLatest() {
+  async function loadLatest(deviceId = selectedDeviceId) {
     try {
-      const d = await getLatestSensorData();
+      const d = await getLatestSensorData(deviceId || undefined);
       setSensor(d);
     } catch {
       setSensor(null);
@@ -69,9 +68,9 @@ export default function IoTSensorPage() {
     }
   }
 
-  async function loadHistory() {
+  async function loadHistory(deviceId = selectedDeviceId) {
     try {
-      const h = await getSensorHistory();
+      const h = await getSensorHistory(deviceId || undefined);
       setHistory(h || []);
     } catch {
       setHistory([]);
@@ -84,7 +83,12 @@ export default function IoTSensorPage() {
     try {
       const rows = await getIoTDevices();
       setDevices(rows || []);
-      setSelectedDeviceId((current) => current || rows?.[0]?.device_id || "");
+      const firstDeviceId = rows?.[0]?.device_id || "";
+      setSelectedDeviceId((current) => current || firstDeviceId);
+      if (firstDeviceId) {
+        await loadLatest(firstDeviceId);
+        await loadHistory(firstDeviceId);
+      }
     } catch {
       setDevices([]);
       setCommandMessage("Unable to load registered devices.");
@@ -115,15 +119,13 @@ export default function IoTSensorPage() {
   async function handleRegister(event) {
     event.preventDefault();
     setCommandMessage("");
-    setApiKey("");
     try {
       const result = await registerIoTDevice({
         ...registerForm,
         device_id: registerForm.device_id.trim(),
         name: registerForm.name.trim() || null,
       });
-      setApiKey(result.api_key);
-      setCommandMessage("Device registered. Copy the API key into your ESP32 secrets file.");
+      setCommandMessage("Device registered. Configure the matching DEVICE_ID in your ESP32 secrets file.");
       setShowRegister(false);
       await loadDevices();
       setSelectedDeviceId(result.device.device_id);
@@ -292,7 +294,11 @@ export default function IoTSensorPage() {
               <select
                 className="form-field"
                 value={selectedDeviceId}
-                onChange={(event) => setSelectedDeviceId(event.target.value)}
+                onChange={(event) => {
+                  setSelectedDeviceId(event.target.value);
+                  loadLatest(event.target.value);
+                  loadHistory(event.target.value);
+                }}
               >
                 {devices.map((device) => (
                   <option key={device.device_id} value={device.device_id}>
@@ -375,13 +381,6 @@ export default function IoTSensorPage() {
               <FiWifi size={14} /> Register device
             </button>
           </form>
-        )}
-
-        {apiKey && (
-          <div className="p-4 mb-4 rounded-xl" style={{ background: "rgba(213,173,99,.12)" }}>
-            <p className="text-xs font-bold mb-2">ESP32 API key — store it securely</p>
-            <code className="block break-all text-xs">{apiKey}</code>
-          </div>
         )}
 
         <div className="flex flex-wrap items-center gap-3">
