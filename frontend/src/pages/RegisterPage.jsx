@@ -93,7 +93,7 @@ export default function RegisterPage() {
             </div>
             <h1 className="text-4xl font-black text-white leading-tight mb-4">
               Join Tamil Nadu's<br />
-              <span className="text-emerald-300">Smart Farming</span><br />
+              <span className="text-emerald-300">Smart Farm AI</span><br />
               Community
             </h1>
             <p className="text-white/70 text-base leading-relaxed max-w-xs">

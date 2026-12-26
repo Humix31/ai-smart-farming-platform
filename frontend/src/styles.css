@@ -751,6 +751,15 @@ html.light .auth-left .auth-brand-icon { background: rgba(255,255,255,0.25); }
 }
 
 .public-brand b { font-size: 19px; font-weight: 800; }
+.public-brand {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.public-brand b {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: .06em;
+}
 .public-brand em { color: var(--farm-gold); font-style: normal; }
 
 .public-nav {

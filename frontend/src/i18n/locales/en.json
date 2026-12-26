@@ -1,5 +1,5 @@
 {
-  "appName": "Smart Farming",
+  "appName": "Smart Farm AI",
   "dashboard": "Dashboard",
   "predictYield": "Predict Yield",
   "weather": "Weather",
@@ -8,7 +8,7 @@
   "lightMode": "Light mode",
   "darkMode": "Dark mode",
   "dashboardBadge": "Tamil Nadu farmer advisory service",
-  "heroTitle": "Smart Farming — Crop Yield Prediction",
+  "heroTitle": "Smart Farm AI — Crop Yield Prediction",
   "heroSubtitle": "Register once, choose your district and panchayat village, review live weather, and generate a crop yield estimate for field planning.",
   "startPrediction": "Start Prediction",
   "farmerTrustCard": "Selected farmer location",
@@ -82,7 +82,7 @@
   "governmentSchemesText": "Add PM-KISAN, crop insurance, subsidy, and local agriculture department updates here.",
   "testimonials": "Farmer Feedback",
   "testimonialsText": "Farmers can record how predictions helped planning and irrigation decisions.",
-  "footerText": "Smart Farming — Crop Yield Prediction Platform for farmer advisory and field planning.",
+  "footerText": "Smart Farm AI — Crop Yield Prediction Platform for farmer advisory and field planning.",
   "months": {
     "jan": "Jan",
     "feb": "Feb",
